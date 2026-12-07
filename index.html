@@ -84,6 +84,10 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #pinRoot{position:fixed;left:50%;transform:translateX(-50%);z-index:46;display:none;width:var(--boxW);
   border-radius:14px;border:1.8px solid #FFE088;background:var(--rootBg);text-align:center;
   padding:3px 8px 7px;box-shadow:0 0 22px rgba(212,175,55,.6);cursor:pointer}
+#pinRoot .upchip{position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:5;
+  background:var(--gold);color:#0B1528;border-radius:999px;padding:0 13px 3px;white-space:nowrap;
+  font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:14.5px;line-height:1.9;
+  box-shadow:0 5px 14px rgba(0,0,0,.55);cursor:pointer}
 #pinRoot .nm{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:var(--nmSize);
   line-height:1.95;color:#231a02;font-weight:700}
 #pinRoot .sub{font-size:10.5px;color:#5b4708;margin-top:-3px}
@@ -624,7 +628,10 @@ function showPin(){
   if(r.d) sub = '<div class="sub">مرحوم</div>';
   else if(curNav.view === 'branch' && r.b) sub = `<div class="sub" style="font-family:'Segoe UI',sans-serif">${r.b}</div>`;
   const badge = r.c.length ? `<div class="badge" data-pin-badge="1">${expanded.has(r.id) ? '▲ ' : '▼ '}${r.c.length}</div>` : '';
-  el.innerHTML = `<div class="nm" style="${nmStyle(r.id)}">${r.n}${q}</div>${sub}${badge}`;
+  /* upar wala teer: walid ka naam — tap par ek level peeche (walid stuck) */
+  const par = parentOf.get(r.id);
+  const up = par ? `<div class="upchip" data-pin-up="1">▲ ${byId.get(par).n}</div>` : '';
+  el.innerHTML = `${up}<div class="nm" style="${nmStyle(r.id)}">${r.n}${q}</div>${sub}${badge}`;
   const beP = boxEdits[r.id] || {};
   el.style.width = beP.w ? beP.w + 'px' : '';
   el.style.background = beP.bg || '';
@@ -661,9 +668,15 @@ function drawPinLink(){
   kids.forEach((k, i) => { out += mk(`M ${xs[i]} ${busY} L ${xs[i]} ${tops[i]}`, 'c' + k.id); });
   svg.innerHTML = out;
 }
+/* ek level peeche: walid stuck ban jata hai, ye naam neeche aa jata hai */
+function goUpLevel(){ if(!pinActive()) return;
+  const r = viewRoots[0]; const par = parentOf.get(r.id); if(!par) return;
+  if(parentOf.get(par) == null) goNav({view: 'branch', rootId: par});
+  else goNav({view: 'focus', id: par}); }
 document.getElementById('pinRoot').addEventListener('click', e => {
   if(!pinActive()) return;
   const r = viewRoots[0];
+  if(e.target.closest('[data-pin-up]')){ goUpLevel(); return; }
   if(e.target.closest('[data-pin-badge]')){
     expanded.has(r.id) ? expanded.delete(r.id) : expanded.add(r.id); fitVisible(); return; }
   if(admin && editMode){ openPersonMenu(r.id); } else showDetail(r.id);
@@ -675,6 +688,18 @@ function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
    main naam ke neeche CHIPAK jati hai — gayab nahi hoti. Phir naslon ke darmiyan
    faasla (line) sikurta hai taake neeche ki naslein upar aa jayen. Line ek had
    (LMIN) se chhoti nahi hoti, us ke baad scroll ruk jata hai — kuch gayab nahi hota. */
+let overUp = 0;
+function tryAdvance(){
+  if(!pinActive() || !pos) return;
+  const r = viewRoots[0]; if(!r) return;
+  const kids = r.c.filter(k => k.c.length && pos.has(k.id));
+  if(!kids.length) return;
+  const cx = view.clientWidth / 2;
+  let bestK = null, bestD = 1e9;
+  for(const k of kids){ const sx = pos.get(k.id).x * cam.k + cam.x;
+    const d = Math.abs(sx - cx); if(d < bestD){ bestD = d; bestK = k; } }
+  if(bestK) goNav({view: 'focus', id: bestK.id});
+}
 function scrollBy(dy){
   const fullMode = curNav.view === 'full' && pos && pos.size;
   if((!pinActive() && !fullMode) || !pos || !pos.size){ cam.y += dy; applyCam(); return; }
@@ -687,13 +712,25 @@ function scrollBy(dy){
   const glueY = () => glueTarget - rowY * cam.k;
   if(dy < 0){
     let rem = -dy;
+    const lh0 = curLH;
     const room = cam.y - glueY();
     const use = Math.min(rem, Math.max(room, 0)); cam.y -= use; rem -= use;
     if(rem > 0 && D >= 2 && curLH > LMIN){
       const dL = Math.min(curLH - LMIN, rem / (iv * cam.k));
       if(dL > 0){ curLH -= dL; cam.y = glueY(); render(); }
     }
+    /* STEP VIEW auto-advance (user ki demand): sab sikur gaya, phir bhi upar
+       kheench rahe ho -> beech wala beta khud STUCK ban jata hai, peeche wala
+       naam hide. Wapas ke liye stuck naam ke upar ▲ walid wala teer hai. */
+    if(pinActive()){
+      const moved = use > 0 || curLH < lh0;
+      if(!moved && rem > 0){
+        overUp += rem;
+        if(overUp > 90){ overUp = 0; tryAdvance(); }
+      } else if(moved) overUp = 0;
+    }
   } else if(dy > 0){
+    overUp = 0;
     let rem = dy;
     if(curLH < LH && D >= 2){
       const dL = Math.min(LH - curLH, rem / (iv * cam.k));
@@ -842,6 +879,13 @@ function openExpand(root){
   for(const c of root.c) if(c.c.length <= 6) s.add(c.id);
   return s;
 }
+/* STEP VIEW (user ki demand 2026-12-07): view khulne par sirf 2 generations —
+   bachay (khule) + potay (band). Is se zyada kabhi khud nahi khulta. */
+function expand2(root){
+  const s = new Set([root.id]);
+  for(const c of root.c) s.add(c.id);
+  return s;
+}
 function fitVisible(){
   curLH = LH;
   render();
@@ -905,10 +949,10 @@ function applyNav(n){
     focusId = null; viewRoots = ROOTS; defaultExpand(); markTabs(null); showPin(); fitVisible();
   } else if(n.view === 'branch'){
     focusId = null; const r = byId.get(n.rootId); viewRoots = [r];
-    expanded = openExpand(r); markTabs(n.rootId); showPin(); fitVisible();
+    expanded = expand2(r); markTabs(n.rootId); showPin(); fitVisible();
   } else if(n.view === 'focus'){
     focusId = n.id; const node = byId.get(n.id); viewRoots = [node];
-    expanded = openExpand(node); markTabs(null);
+    expanded = expand2(node); markTabs(null);
     document.getElementById('focusName').textContent = node.n;
     fb.style.display = 'flex'; fb.style.top = (headerH() + (isMobile() ? 54 : 10)) + 'px';
     showPin(); fitVisible();
