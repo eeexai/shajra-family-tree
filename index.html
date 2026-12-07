@@ -33,7 +33,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 .logo .t1{font-size:19px;font-weight:800;color:#fff;line-height:1.05;letter-spacing:.3px}
 .logo .t2{font-size:12.5px;color:var(--gold-b);font-weight:700;line-height:1.1}
 #searchWrap{flex:1;max-width:430px;margin:0 auto;position:relative}
-#searchBox{width:100%;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+#searchIco{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;z-index:2}
+#searchBox{width:100%;padding:9px 16px 9px 38px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
   background:rgba(255,255,255,.10);color:#fff;font-size:14px;outline:none}
 #searchBox::placeholder{color:#b9c6da}
 #searchRes{position:absolute;top:46px;left:0;right:0;background:rgba(10,20,40,.99);border:1px solid rgba(212,175,55,.5);
@@ -198,7 +199,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
       <div><div class="t1">Family Tree</div><div class="t2">Shajra-e-Nasab</div></div>
     </div>
     <div id="searchWrap">
-      <input id="searchBox" type="text" placeholder="&#128269; Type name in Urdu..." autocomplete="off">
+      <span id="searchIco">&#128269;</span>
+      <input id="searchBox" type="text" placeholder="Type name in Urdu..." autocomplete="off">
       <div id="searchRes"></div>
     </div>
     <div class="hbtns">
@@ -454,7 +456,7 @@ function render(){
     if(node.d) sub = '<div class="sub">مرحوم</div>';
     else if(isRoot && node.grp) sub = '<div class="sub">برادران</div>';
     const q = node.u ? ' <span class="q">(?)</span>' : '';
-    const badge = node.c.length ? `<div class="badge" data-badge="${n.id}">${expanded.has(n.id) ? '▲' : '▼ ' + node.c.length}</div>` : '';
+    const badge = node.c.length ? `<div class="badge" data-badge="${n.id}">${expanded.has(n.id) ? '▲ ' : '▼ '}${node.c.length}</div>` : '';
     html += `<div class="${cls}" data-node="${n.id}" style="left:${p.x}px;top:${p.y}px">
       <div class="nm">${node.n}${q}</div>${sub}${badge}</div>`;
     if(expanded.has(n.id)) for(const k of node.c) build(k, false);
@@ -493,7 +495,7 @@ function showPin(){
   let sub = '';
   if(r.d) sub = '<div class="sub">مرحوم</div>';
   else if(curNav.view === 'branch' && r.b) sub = `<div class="sub" style="font-family:'Segoe UI',sans-serif">${r.b}</div>`;
-  const badge = r.c.length ? `<div class="badge" data-pin-badge="1">${expanded.has(r.id) ? '▲' : '▼ ' + r.c.length}</div>` : '';
+  const badge = r.c.length ? `<div class="badge" data-pin-badge="1">${expanded.has(r.id) ? '▲ ' : '▼ '}${r.c.length}</div>` : '';
   el.innerHTML = `<div class="nm">${r.n}${q}</div>${sub}${badge}`;
   el.style.top = pinTopPx() + 'px'; el.style.display = 'block';
   /* ASAL FIX: tree wala hissa (view) hi main naam ke NEECHE se shuru hota hai —
