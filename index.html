@@ -670,6 +670,17 @@ function drawPinLink(){
   kids.forEach((k, i) => { out += mk(`M ${xs[i]} ${busY} L ${xs[i]} ${tops[i]}`, 'c' + k.id); });
   svg.innerHTML = out;
 }
+/* STEP WINDOW SLIDE (user ki demand): teer (badge) se 2 generations se aage
+   kholo to peeche wala level khud band — us line ka pehla beta STUCK ban jata
+   hai, purana stuck naam hide. Ek step aage khulta hai, ek step peeche band. */
+function slideWindow(id){
+  if(!pinActive()) return false;
+  const root = viewRoots[0]; if(!root || id === root.id) return false;
+  let d = 0, cur = id, anc = null;
+  while(cur != null && cur !== root.id){ const p = parentOf.get(cur);
+    if(p == null) break; d++; if(p === root.id) anc = cur; cur = p; }
+  if(cur !== root.id || d < 2 || !anc) return false;
+  goNav({view: 'focus', id: anc}); return true; }
 /* ek level peeche: walid stuck ban jata hai, ye naam neeche aa jata hai */
 function goUpLevel(){ if(!pinActive()) return;
   const r = viewRoots[0]; const par = parentOf.get(r.id); if(!par) return;
@@ -840,8 +851,10 @@ view.addEventListener('pointerup', e => {
   if(!hit) return;
   const badge = hit.closest('[data-badge]');
   if(badge){ const id = +badge.dataset.badge;
+    const opening = !expanded.has(id);
     expanded.has(id) ? expanded.delete(id) : expanded.add(id);
-    if(pinActive()) fitVisible(); else render(); return; }
+    if(pinActive()){ if(opening && slideWindow(id)) return; fitVisible(); }
+    else render(); return; }
   const seg = hit.closest('[data-seg]');
   if(seg){ if(admin && editMode) openLinePanel(seg.dataset.seg); return; }
   const el = hit.closest('[data-node]');
