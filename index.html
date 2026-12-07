@@ -697,19 +697,20 @@ function showPin(){
   document.getElementById('pinSvg').style.display = 'block';
   drawPinLink();
 }
+let pinSegHits = [];
 function drawPinLink(){
   const svg = document.getElementById('pinSvg');
-  if(!pinActive() || !pos || !pos.size){ svg.innerHTML = ''; return; }
+  if(!pinActive() || !pos || !pos.size){ svg.innerHTML = ''; pinSegHits = []; return; }
   const r = viewRoots[0];
   const kids = expanded.has(r.id) ? r.c.filter(k => pos.has(k.id)) : [];
-  if(!kids.length){ svg.innerHTML = ''; return; }
+  if(!kids.length){ svg.innerHTML = ''; pinSegHits = []; return; }
   const vw = view.clientWidth, cx = vw / 2, rb = 14;   /* pinSvg ab pin ke neeche se shuru hai */
   const xs = kids.map(k => pos.get(k.id).x * cam.k + cam.x);
   const tops = kids.map(k => pos.get(k.id).y * cam.k + cam.y);
   /* bus hamesha FIXED pin aur bachon ke darmiyan — scroll par line pin se alag nahi hoti.
      bachay mask ke peeche chale jayen to line bhi gayab */
   const kidsTop = Math.min(...tops);
-  if(kidsTop < rb + 4){ svg.innerHTML = ''; return; }
+  if(kidsTop < rb + 4){ svg.innerHTML = ''; pinSegHits = []; return; }
   const busY = rb + (kidsTop - rb) / 2;
   const busCx = (Math.min(...xs) + Math.max(...xs)) / 2, mid = (rb + busY) / 2;
   const mk = (d, id) => { const w = segW(id, SET.lineW), sel = selSeg === id;
@@ -719,8 +720,23 @@ function drawPinLink(){
   const exS = Math.max(segEx('b' + r.id) * cam.k, -((Math.max(...xs) - Math.min(...xs)) / 2 - 6));
   out += mk(`M ${Math.min(...xs) - exS} ${busY} L ${Math.max(...xs) + exS} ${busY}`, 'b' + r.id);
   kids.forEach((k, i) => { out += mk(`M ${xs[i]} ${busY - segEx('c' + k.id) * cam.k} L ${xs[i]} ${tops[i]}`, 'c' + k.id); });
+  /* pin wali lines (#pinSvg) pointer-events nahi leti — un ke tap ke liye
+     screen coordinates yahan save kar lo, pointerup handler in se hit test
+     karega (warna sab se upar wali line kabhi select nahi hoti) */
+  const pb = parseFloat(svg.style.top) || 0;
+  pinSegHits = [
+    {id: 'p' + r.id, x1: cx, y1: pb + rb, x2: cx, y2: pb + mid},
+    {id: 'p' + r.id, x1: cx, y1: pb + mid, x2: busCx, y2: pb + mid},
+    {id: 'p' + r.id, x1: busCx, y1: pb + mid, x2: busCx, y2: pb + busY + segEx('p' + r.id) * cam.k},
+    {id: 'b' + r.id, x1: Math.min(...xs) - exS, y1: pb + busY, x2: Math.max(...xs) + exS, y2: pb + busY},
+    ...kids.map((k, i) => ({id: 'c' + k.id, x1: xs[i], y1: pb + busY - segEx('c' + k.id) * cam.k, x2: xs[i], y2: pb + tops[i]}))
+  ];
   svg.innerHTML = out;
 }
+function ptSegDist(px, py, s){ const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+  const L2 = dx * dx + dy * dy; let t = L2 ? ((px - s.x1) * dx + (py - s.y1) * dy) / L2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (s.x1 + t * dx), py - (s.y1 + t * dy)); }
 /* STEP WINDOW SLIDE (user ki demand): teer (badge) se 2 generations se aage
    kholo to peeche wala level khud band — us line ka pehla beta STUCK ban jata
    hai, purana stuck naam hide. Ek step aage khulta hai, ek step peeche band. */
@@ -906,6 +922,9 @@ view.addEventListener('pointerup', e => {
     expanded.has(id) ? expanded.delete(id) : expanded.add(id);
     if(pinActive()){ if(opening && slideWindow(id)) return; fitVisible(); }
     else render(); return; }
+  if(admin && editMode && pinSegHits.length){
+    for(const s of pinSegHits){ if(ptSegDist(e.clientX, e.clientY, s) < 13){ openLinePanel(s.id); return; } }
+  }
   const seg = hit.closest('[data-seg]');
   if(seg){ if(admin && editMode) openLinePanel(seg.dataset.seg); return; }
   const el = hit.closest('[data-node]');
@@ -1259,6 +1278,8 @@ function openLinePanel(id){
   selSeg = id; hideDetail();
   document.getElementById('adminBar').style.display = 'none';
   document.getElementById('defPanel').style.display = 'none';
+  for(const pid of ['personMenu', 'boxPanel', 'childPanel', 'homeEditPanel'])
+    document.getElementById(pid).style.display = 'none';
   const t = id[0];
   document.getElementById('lpTitle').textContent = t === 'b' ? '↔ Aari Line (horizontal)' : '↕ Seedhi Line (vertical)';
   document.getElementById('lpExLbl').textContent =
