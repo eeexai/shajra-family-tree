@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Family Tree — Shajra-e-Nasab</title>
+<link href="https://fonts.cdnfonts.com/css/jameel-noori-nastaleeq" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --surface:#0B1528; --card:#121B2F; --elev:#1A2540; --gold:#D4AF37; --gold-b:#E9C349;
+  --blue:#1D5CE0; --dec-bg:#2E3036; --dec-bd:#AAABB2; --dec-tx:#E2E2E9;
+  --unv-bd:#FF5451; --unv-tx:#FF8982; --green:#22C55E;
+  --cardBg:#121B2F; --cardBd:#D4AF37; --rootBg:#D9A441; --line:#D4AF37; --nmSize:17.5px; --boxW:136px; --lineW:3px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;caret-color:transparent}
+input{user-select:text;-webkit-user-select:text;caret-color:auto}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:#F0F0F8;background:var(--surface)}
+#bg{position:fixed;inset:0;background:url('bg-desktop.webp') center/cover no-repeat;z-index:0}
+@media (max-aspect-ratio: 1/1){ #bg{background-image:url('bg-mobile.webp')} }
+#bg::after{content:'';position:absolute;inset:0;background:rgba(4,10,22,.18)}
+/* ---------- header ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;padding:8px 14px 7px}
+.logo .t1,.logo .t2{text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.hrow{display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(212,175,55,.5))}
+.logo .t1{font-size:19px;font-weight:800;color:#fff;line-height:1.05;letter-spacing:.3px}
+.logo .t2{font-size:12.5px;color:var(--gold-b);font-weight:700;line-height:1.1}
+#searchWrap{flex:1;max-width:430px;margin:0 auto;position:relative}
+#searchBox{width:100%;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.10);color:#fff;font-size:14px;outline:none}
+#searchBox::placeholder{color:#b9c6da}
+#searchRes{position:absolute;top:46px;left:0;right:0;background:rgba(10,20,40,.97);border:1px solid rgba(212,175,55,.5);
+  border-radius:14px;overflow:hidden;display:none;z-index:60;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.sitem{padding:8px 14px 2px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.07);color:#fff}
+.sitem:last-child{border-bottom:none}
+.sitem:hover{background:rgba(212,175,55,.14)}
+.sitem .sn{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:17px;line-height:1.9}
+.sitem .sf{font-size:11px;color:#9db8d9}
+.btn{border:none;cursor:pointer;border-radius:999px;padding:9px 17px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 0 12px rgba(29,92,224,.45)}
+.btn-gold{background:linear-gradient(180deg,#E9C349,#C99634);color:#231a02;box-shadow:0 0 12px rgba(212,175,55,.45)}
+.btn-out{background:transparent;color:var(--gold-b);border:1.5px solid var(--gold)}
+.hbtns{display:flex;gap:8px;flex-shrink:0}
+#stats{text-align:right;font-size:11.5px;color:#e6edf9;margin-top:5px;letter-spacing:.4px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#stats b{color:var(--gold-b)}
+/* ---------- tree viewport ---------- */
+#view{position:fixed;left:0;right:0;bottom:0;z-index:5;overflow:hidden;touch-action:none;cursor:grab}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#links{position:absolute;left:0;top:0;overflow:visible}
+#links path{fill:none;stroke:var(--line);stroke-width:var(--lineW);stroke-linecap:round;
+  filter:drop-shadow(0 0 5px var(--line))}
+.node{position:absolute;width:var(--boxW);transform:translate(-50%,0);background:var(--cardBg);
+  border:1.6px solid var(--cardBd);border-radius:14px;padding:3px 8px 7px;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;user-select:none}
+.node .nm{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:var(--nmSize);line-height:1.95;color:#fff}
+.node .sub{font-size:10.5px;color:#9db8d9;margin-top:-3px}
+.node.root{background:var(--rootBg);border-color:#FFE088;box-shadow:0 0 20px rgba(212,175,55,.55)}
+.node.root .nm{color:#231a02;font-weight:700}
+.node.root .sub{color:#5b4708}
+.node.dec{background:var(--dec-bg);border-color:var(--dec-bd)}
+.node.dec .nm{color:var(--dec-tx)}
+.node.dec .sub{color:var(--dec-bd)}
+.node.unv{border-color:var(--unv-bd)}
+.node.unv .nm{color:var(--unv-tx)}
+.node .q{color:var(--unv-bd);font-weight:800;font-family:'Segoe UI',sans-serif;font-size:13px}
+.node.sel{outline:3px solid #fff;outline-offset:2px}
+.badge{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);min-width:38px;height:26px;padding:0 8px;z-index:5;
+  border-radius:999px;background:var(--elev);border:1.4px solid var(--gold);color:var(--gold-b);
+  font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+.blabel{position:absolute;transform:translate(-50%,0);color:var(--gold-b);font-size:12px;font-weight:800;
+  letter-spacing:1.2px;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
+/* ---------- pinned main name (branch / focus views): hamesha ek jagah FIXED ---------- */
+#pinSvg{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:none}
+#topMask{position:fixed;left:0;right:0;top:0;z-index:39;display:none;pointer-events:none;
+  background:url('bg-desktop.webp') center/cover no-repeat;background-attachment:fixed}
+@media (max-aspect-ratio: 1/1){ #topMask{background-image:url('bg-mobile.webp')} }
+#pinRoot{position:fixed;left:50%;transform:translateX(-50%);z-index:46;display:none;width:var(--boxW);
+  border-radius:14px;border:1.8px solid #FFE088;background:var(--rootBg);text-align:center;
+  padding:3px 8px 7px;box-shadow:0 0 22px rgba(212,175,55,.6);cursor:pointer}
+#pinRoot .nm{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:var(--nmSize);
+  line-height:1.95;color:#231a02;font-weight:700}
+#pinRoot .sub{font-size:10.5px;color:#5b4708;margin-top:-3px}
+#pinRoot.dec{background:var(--dec-bg);border-color:var(--dec-bd)}
+#pinRoot.dec .nm{color:var(--dec-tx)} #pinRoot.dec .sub{color:var(--dec-bd)}
+#pinRoot.unv{border-color:var(--unv-bd)}
+#pinRoot .q{color:var(--unv-bd);font-weight:800;font-size:13px}
+.blabel small{display:block;color:#c8d6ee;font-size:10px;letter-spacing:.3px;font-weight:600}
+/* ---------- bars & buttons ---------- */
+#focusBar{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:10px;
+  background:rgba(10,20,40,.94);border:1.5px solid var(--gold);border-radius:999px;padding:6px 8px 6px 18px;
+  box-shadow:0 0 18px rgba(212,175,55,.35);max-width:94vw}
+#focusBar .fn{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:17px;line-height:1.8;color:#fff;white-space:nowrap}
+#ctl{position:fixed;left:12px;bottom:14px;z-index:44;display:flex;gap:7px}
+#ctl .btn{padding:7px 13px;font-size:12px;background:rgba(10,20,40,.9);color:var(--gold-b);border:1.4px solid rgba(212,175,55,.7)}
+#fullBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:44;display:none}
+#legend{position:fixed;right:12px;bottom:12px;z-index:43;background:rgba(7,14,28,.8);border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;padding:5px 13px;font-size:11px;color:#dbe4f5;display:flex;gap:12px}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+/* ---------- modals ---------- */
+.veil{position:fixed;inset:0;background:rgba(3,7,15,.66);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.panel{background:rgba(11,21,40,.97);border:1.6px solid var(--gold);border-radius:20px;max-width:520px;width:100%;
+  max-height:88vh;overflow:auto;padding:22px;box-shadow:0 0 34px rgba(212,175,55,.35),0 24px 60px rgba(0,0,0,.6)}
+.panel h2{color:var(--gold-b);font-size:19px;margin-bottom:4px}
+.panel .hint{color:#9db8d9;font-size:12.5px;margin-bottom:14px}
+.fld{margin-bottom:12px;position:relative}
+.fld label{display:block;font-size:12px;color:#c8d6ee;margin-bottom:5px;font-weight:700;letter-spacing:.4px}
+.fld input{width:100%;padding:10px 14px;border-radius:12px;border:1.4px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.07);color:#fff;font-size:16px;outline:none;
+  font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif}
+.fld input:focus{border-color:var(--gold)}
+.drop{position:absolute;top:100%;left:0;right:0;background:#0d1830;border:1px solid rgba(212,175,55,.55);
+  border-radius:12px;overflow:hidden;display:none;z-index:5;box-shadow:0 14px 30px rgba(0,0,0,.55)}
+#relOut{display:none;margin-top:16px;background:rgba(212,175,55,.08);border:1.4px solid rgba(212,175,55,.55);
+  border-radius:14px;padding:14px 16px;box-shadow:inset 0 0 18px rgba(212,175,55,.12)}
+#relText{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:21px;line-height:2.1;color:#FFE088;text-align:center}
+#relChain{font-size:11.5px;color:#9db8d9;text-align:center;margin-top:6px;line-height:1.7}
+.x{float:right;background:none;border:none;color:#9db8d9;font-size:21px;cursor:pointer;line-height:1}
+#detailPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:65;width:min(430px,94vw);
+  background:rgba(11,21,40,.97);border:1.6px solid var(--gold);border-radius:18px;padding:16px 18px 14px;
+  box-shadow:0 0 28px rgba(212,175,55,.3),0 18px 44px rgba(0,0,0,.6);display:none}
+#detailPanel .dn{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:23px;line-height:1.9;color:#fff;text-align:center}
+#detailPanel .di{font-size:12.5px;color:#c8d6ee;text-align:center;line-height:1.75}
+#detailPanel .di b{color:var(--gold-b)}
+.drow{display:flex;gap:8px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.drow .btn{padding:8px 14px;font-size:12.5px}
+#adminBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:66;display:none;gap:7px;flex-wrap:wrap;
+  justify-content:center;background:rgba(5,10,20,.96);border:1.6px solid var(--gold);border-radius:16px;
+  padding:10px 12px;max-width:96vw;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+#adminBar .btn{padding:8px 13px;font-size:12.5px}
+#adminBar .who{width:100%;text-align:center;font-size:12px;color:#c8d6ee}
+#adminBar .who span{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16px;color:#fff}
+.aboutTx{font-size:13.5px;line-height:1.75;color:#e6edf9}
+.aboutTx .ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16.5px;line-height:2;color:#FFE088}
+.lchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;padding:4px 12px;font-size:11.5px;margin:2px}
+/* ---------- home cards (mobile) + tabs (desktop) ---------- */
+#homeCards{position:fixed;left:0;right:0;bottom:0;z-index:6;overflow-y:auto;padding:14px 16px 30px;display:none}
+#homeCards .ttl{text-align:center;margin:8px 0 4px}
+#homeCards .ttl .ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:20px;color:#FFE088}
+#homeCards .ttl .en{font-size:11.5px;color:#c8d6ee}
+.bcard{background:rgba(10,22,45,.93);border:1.8px solid var(--gold);border-radius:16px;
+  padding:12px 18px 9px;margin-top:12px;box-shadow:0 10px 24px rgba(0,0,0,.5);cursor:pointer;text-align:center}
+.bcard .bn{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:25px;line-height:1.75;color:#fff}
+.bcard .bi{font-size:11px;color:#9db8d9;margin-top:-2px}
+.bcard .bi b{color:var(--gold-b)}
+.bcard.full{background:linear-gradient(180deg,#E9C349,#C99634);border-color:#FFE088}
+.bcard.full .bn{color:#231a02;font-weight:700}
+.bcard.full .bi{color:#5b4708}.bcard.full .bi b{color:#231a02}
+#tabs{display:none;gap:7px;margin-top:8px;flex-wrap:wrap}
+#tabs .btn{padding:7px 15px;font-size:12.5px;background:rgba(10,22,45,.88);color:var(--gold-b);border:1.4px solid rgba(212,175,55,.75)}
+#tabs .btn.on{background:linear-gradient(180deg,#E9C349,#C99634);color:#231a02;border-color:#FFE088}
+#backChip{position:fixed;left:12px;z-index:44;display:none;background:rgba(10,22,45,.92);
+  border:1.5px solid var(--gold);color:var(--gold-b);border-radius:999px;padding:8px 16px;
+  font-size:13px;font-weight:700;cursor:pointer}
+@media (min-width:761px){ #tabs{display:flex} #backChip{display:none !important} }
+@media (max-width:760px){
+  .logo .t1{font-size:15.5px}.logo .t2{font-size:10.5px}.logo img{width:32px;height:32px}
+  .btn{padding:8px 12px;font-size:12px}
+  header{padding:7px 9px 6px}
+  #legend{display:none}
+  /* mobile header: 3 rows — logo+Admin / search / finder+about (nothing gets cut) */
+  .hrow{flex-wrap:wrap}
+  .hbtns{display:contents}
+  .logo{order:1}
+  #adminBtn{order:2;margin-left:auto}
+  #searchWrap{order:3;flex:1 1 100%;max-width:none;margin-top:8px}
+  #relBtn{order:4;flex:1.6;margin-top:8px}
+  #aboutBtn{order:5;flex:1;margin-top:8px}
+  #stats{text-align:center}
+  #fullBtn{bottom:78px}
+  #ctl{bottom:76px}
+  .veil{align-items:flex-start;padding-top:14px}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<header>
+  <div class="hrow">
+    <div class="logo"><img src="logo.png" alt="">
+      <div><div class="t1">Family Tree</div><div class="t2">Shajra-e-Nasab</div></div>
+    </div>
+    <div id="searchWrap">
+      <input id="searchBox" type="text" placeholder="&#128269; Type name in Urdu..." autocomplete="off">
+      <div id="searchRes"></div>
+    </div>
+    <div class="hbtns">
+      <button class="btn btn-blue" id="relBtn">&#128101; Relationship Finder</button>
+      <button class="btn btn-out" id="aboutBtn">About</button>
+      <button class="btn btn-gold" id="adminBtn">Admin</button>
+    </div>
+  </div>
+  <div id="stats"></div>
+  <div id="tabs"></div>
+</header>
+
+<button id="backChip">&#8592; Back</button>
+<div id="topMask"></div>
+<svg id="pinSvg"></svg>
+<div id="pinRoot"></div>
+<div id="homeCards"></div>
+
+<div id="focusBar"><span style="font-size:12px;color:#9db8d9">FOCUS</span><span class="fn" id="focusName"></span>
+  <button class="btn btn-gold" id="exitFocus" style="padding:7px 14px;font-size:12.5px">View Full Tree</button></div>
+
+<div id="view"><div id="world"><svg id="links"></svg><div id="nodes"></div></div></div>
+
+<div id="ctl"><button class="btn" id="expAll">Expand All</button><button class="btn" id="colAll">Collapse All</button></div>
+
+<div id="legend"><span><i style="background:#E9C349"></i>Root</span><span><i style="background:#AAABB2"></i>Deceased</span><span><i style="background:#FF5451"></i>Unverified</span></div>
+
+<div id="detailPanel"></div>
+
+<div id="adminBar">
+  <div class="who">Selected: <span id="admWho">—</span></div>
+  <button class="btn btn-out" id="admEdit">✏️ Edit</button>
+  <button class="btn btn-out" id="admAdd">➕ Add Child</button>
+  <button class="btn btn-out" id="admDec">⚰️ مرحوم</button>
+  <button class="btn btn-out" id="admApprove" style="border-color:#22C55E;color:#4ade80">✓ Approve</button>
+  <button class="btn btn-out" id="admDel" style="border-color:#FF5451;color:#FF8982">🗑 Remove</button>
+  <button class="btn btn-out" id="admSet">⚙️ Settings</button>
+  <button class="btn btn-gold" id="admDone">Done</button>
+</div>
+
+<div class="veil" id="setVeil"><div class="panel">
+  <button class="x" data-x="setVeil">✕</button>
+  <h2>⚙️ Admin Settings</h2>
+  <div class="hint">Box size, colours and the home screen — changes apply instantly and stay saved on this device.</div>
+  <div class="fld"><label>BOX WIDTH — <span id="setBoxWV"></span>px</label>
+    <input type="range" id="setBoxW" min="104" max="190" step="2" style="padding:0"></div>
+  <div class="fld"><label>NAME SIZE — <span id="setNmV"></span>px</label>
+    <input type="range" id="setNm" min="14" max="23" step="0.5" style="padding:0"></div>
+  <div class="fld"><label>LINE THICKNESS — <span id="setLineWV"></span>px</label>
+    <input type="range" id="setLineW" min="1.5" max="6" step="0.5" style="padding:0"></div>
+  <div class="fld"><label>UPAR-NEECHE FASLA (vertical gap) — <span id="setVGapV"></span>px</label>
+    <input type="range" id="setVGap" min="96" max="180" step="2" style="padding:0"></div>
+  <div class="fld"><label>SIDE FASLA (horizontal gap) — <span id="setHGapV"></span>px</label>
+    <input type="range" id="setHGap" min="6" max="44" step="2" style="padding:0"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="fld"><label>BOX COLOUR</label><input type="color" id="setCardBg" style="height:42px;padding:4px"></div>
+    <div class="fld"><label>BOX BORDER</label><input type="color" id="setCardBd" style="height:42px;padding:4px"></div>
+    <div class="fld"><label>ROOT BOX</label><input type="color" id="setRootBg" style="height:42px;padding:4px"></div>
+    <div class="fld"><label>LINE COLOUR</label><input type="color" id="setLine" style="height:42px;padding:4px"></div>
+    <div class="fld"><label>مرحوم BOX</label><input type="color" id="setDecBg" style="height:42px;padding:4px"></div>
+    <div class="fld"><label>مرحوم BORDER</label><input type="color" id="setDecBd" style="height:42px;padding:4px"></div>
+  </div>
+  <button class="btn btn-out" id="setReset" style="width:100%;margin-top:6px">Reset to defaults</button>
+</div></div>
+
+<div class="veil" id="relVeil"><div class="panel">
+  <button class="x" data-x="relVeil">✕</button>
+  <h2>&#128101; Relationship Finder</h2>
+  <div class="hint">Select any two family members to trace their exact lineage connection.</div>
+  <div class="fld"><label>FIRST PERSON</label><input id="relA" type="text" placeholder="Type name in Urdu..." autocomplete="off"><div class="drop" id="dropA"></div></div>
+  <div style="text-align:center;margin:-4px 0 6px"><button class="btn btn-out" id="relSwap" style="padding:5px 13px;font-size:12px">⇅ Swap</button></div>
+  <div class="fld"><label>SECOND PERSON</label><input id="relB" type="text" placeholder="Type name in Urdu..." autocomplete="off"><div class="drop" id="dropB"></div></div>
+  <button class="btn btn-gold" id="relGo" style="width:100%;padding:12px;font-size:15px">&#128269; Find Relationship</button>
+  <div id="relOut"><div id="relText"></div><div id="relChain"></div></div>
+</div></div>
+
+<div class="veil" id="aboutVeil"><div class="panel">
+  <button class="x" data-x="aboutVeil">✕</button>
+  <h2>&#127795; About — Shajra-e-Nasab</h2>
+  <div class="aboutTx">
+    <p>This is the digital family tree (Shajra-e-Nasab) of our family, carefully preserved from the original handwritten family record so that every generation can see, explore and stay connected with its roots.</p>
+    <p class="ur" style="margin:8px 0">یہ ہمارے خاندان کا شجرۂ نسب ہے، جو پرانے دستی ریکارڈ سے محفوظ کر کے ڈیجیٹل شکل دی گئی ہے۔</p>
+    <p id="aboutStats"></p>
+    <p style="margin-top:10px">How to use: drag to move the tree, pinch or scroll to zoom, tap the small badge under a name to open or close the next generation, and tap any name to see its details.</p>
+    <p style="margin-top:10px">Colours:
+      <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#E9C349;display:inline-block"></i> Gold card = root of a branch</span>
+      <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#AAABB2;display:inline-block"></i> Grey card = deceased (مرحوم)</span>
+      <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#FF5451;display:inline-block"></i> Red border = name not yet verified (?)</span>
+    </p>
+    <p style="margin-top:10px;color:#9db8d9">If you find any name or link that needs correction, please inform the family admin — corrections can only be made through the Admin login.</p>
+  </div>
+</div></div>
+
+<script>
+const EMBEDDED = [{"id": 1, "n": "محمد رمضان", "u": 0, "d": 0, "c": [{"id": 2, "n": "محمد جلال", "u": 0, "d": 0, "c": []}, {"id": 3, "n": "محمد جمال", "u": 0, "d": 0, "c": [{"id": 4, "n": "ولی محمد", "u": 0, "d": 0, "c": [{"id": 5, "n": "رحمت اللہ", "u": 0, "d": 0, "c": []}, {"id": 6, "n": "امان اللہ", "u": 0, "d": 0, "c": []}, {"id": 7, "n": "عبدالخالق", "u": 0, "d": 0, "c": []}, {"id": 8, "n": "خدا بخش", "u": 1, "d": 0, "c": []}]}, {"id": 9, "n": "محمد مراد", "u": 0, "d": 0, "c": [{"id": 10, "n": "نور مصطفیٰ", "u": 0, "d": 0, "c": []}, {"id": 11, "n": "نور احمد", "u": 0, "d": 0, "c": []}, {"id": 12, "n": "نور محمد", "u": 0, "d": 0, "c": [{"id": 13, "n": "محمد عبداللہ", "u": 1, "d": 0, "c": []}, {"id": 14, "n": "عبدالکریم", "u": 0, "d": 0, "c": []}, {"id": 15, "n": "عبدالغفور", "u": 1, "d": 0, "c": []}, {"id": 16, "n": "نعمت اللہ", "u": 0, "d": 0, "c": []}, {"id": 17, "n": "عصمت اللہ", "u": 0, "d": 0, "c": []}, {"id": 18, "n": "لطف اللہ", "u": 1, "d": 0, "c": []}, {"id": 19, "n": "منظور احمد", "u": 0, "d": 0, "c": []}, {"id": 20, "n": "مقصود احمد", "u": 0, "d": 0, "c": []}, {"id": 21, "n": "ظہور احمد", "u": 0, "d": 0, "c": []}, {"id": 22, "n": "نذیر احمد", "u": 0, "d": 0, "c": []}, {"id": 23, "n": "سعید احمد", "u": 0, "d": 0, "c": []}, {"id": 24, "n": "عبدالغفور", "u": 0, "d": 0, "c": [{"id": 25, "n": "عبدالستار", "u": 0, "d": 0, "c": []}, {"id": 26, "n": "محمد عمران", "u": 0, "d": 0, "c": []}, {"id": 27, "n": "محمد نواز", "u": 0, "d": 0, "c": []}]}, {"id": 28, "n": "عبدالرزاق", "u": 0, "d": 0, "c": []}, {"id": 29, "n": "عبدالقادر", "u": 0, "d": 0, "c": [{"id": 30, "n": "محمد بلال", "u": 0, "d": 0, "c": []}, {"id": 31, "n": "محمد اقبال", "u": 0, "d": 0, "c": []}, {"id": 32, "n": "محمد سجاد", "u": 0, "d": 0, "c": []}, {"id": 33, "n": "محمد شہباز", "u": 0, "d": 0, "c": []}, {"id": 34, "n": "محمد عباس", "u": 0, "d": 0, "c": []}, {"id": 35, "n": "محمد قاسم", "u": 0, "d": 0, "c": []}, {"id": 36, "n": "محمد کاشف", "u": 0, "d": 0, "c": []}, {"id": 37, "n": "محمد طاہر", "u": 0, "d": 0, "c": []}, {"id": 38, "n": "محمد طیب", "u": 0, "d": 0, "c": []}, {"id": 39, "n": "حافظ الرحمن", "u": 1, "d": 0, "c": []}, {"id": 40, "n": "محمد ابوبکر", "u": 0, "d": 0, "c": []}, {"id": 41, "n": "محمد امجد", "u": 1, "d": 0, "c": []}]}, {"id": 42, "n": "عبدالرشید", "u": 0, "d": 0, "c": []}, {"id": 43, "n": "عبدالمجید", "u": 0, "d": 0, "c": []}, {"id": 44, "n": "عبدالحفیظ", "u": 0, "d": 0, "c": []}, {"id": 45, "n": "مشتاق احمد", "u": 0, "d": 0, "c": [{"id": 46, "n": "گلزار احمد", "u": 0, "d": 0, "c": []}, {"id": 47, "n": "محمد انوار", "u": 0, "d": 0, "c": []}, {"id": 48, "n": "مختیار احمد", "u": 0, "d": 0, "c": []}, {"id": 49, "n": "محمد الطاف", "u": 0, "d": 0, "c": []}, {"id": 50, "n": "سراج الدین", "u": 1, "d": 0, "c": []}, {"id": 51, "n": "محمد رمضان", "u": 0, "d": 0, "c": []}, {"id": 52, "n": "غلام مصطفیٰ", "u": 1, "d": 0, "c": []}, {"id": 53, "n": "اسماعیل", "u": 1, "d": 0, "c": []}, {"id": 54, "n": "محمد سلیم", "u": 0, "d": 0, "c": []}, {"id": 55, "n": "محمد ندیم", "u": 0, "d": 0, "c": []}, {"id": 56, "n": "محمد ابراہیم", "u": 0, "d": 0, "c": []}, {"id": 57, "n": "محمد رضوان اللہ", "u": 1, "d": 0, "c": []}, {"id": 58, "n": "محمد صدیق", "u": 0, "d": 0, "c": []}, {"id": 59, "n": "محمد شہباز", "u": 0, "d": 0, "c": []}, {"id": 60, "n": "محمد شہزاد", "u": 0, "d": 0, "c": []}, {"id": 61, "n": "محمد شعیب", "u": 0, "d": 0, "c": []}, {"id": 62, "n": "محمد زبیر", "u": 0, "d": 0, "c": []}]}, {"id": 63, "n": "حفیظ احمد", "u": 0, "d": 0, "c": [{"id": 64, "n": "محمد مزمل", "u": 0, "d": 0, "c": []}, {"id": 65, "n": "خالد عزیز", "u": 0, "d": 0, "c": []}]}, {"id": 66, "n": "حبیب احمد", "u": 0, "d": 0, "c": []}, {"id": 67, "n": "عزیز احمد", "u": 0, "d": 0, "c": []}, {"id": 68, "n": "محمد عطا اللہ", "u": 1, "d": 0, "c": []}, {"id": 69, "n": "محمد امان اللہ", "u": 1, "d": 0, "c": []}, {"id": 70, "n": "محمد لطف اللہ", "u": 1, "d": 0, "c": [{"id": 71, "n": "محمد جاوید", "u": 0, "d": 0, "c": []}, {"id": 72, "n": "محمد شاہد", "u": 0, "d": 0, "c": []}, {"id": 73, "n": "محمد پرویز", "u": 0, "d": 0, "c": []}]}, {"id": 74, "n": "عزیز احمد", "u": 0, "d": 0, "c": []}, {"id": 75, "n": "عبدالخالق", "u": 0, "d": 0, "c": []}, {"id": 76, "n": "نذیر احمد", "u": 0, "d": 0, "c": []}, {"id": 77, "n": "حق نواز", "u": 0, "d": 0, "c": []}, {"id": 78, "n": "دلنواز", "u": 1, "d": 0, "c": []}]}, {"id": 79, "n": "عبدالعزیز", "u": 0, "d": 0, "c": []}]}]}], "b": "Branch 1"}, {"id": 80, "n": "عبدالخالق", "u": 0, "d": 0, "c": [{"id": 81, "n": "عبدالغفار", "u": 0, "d": 0, "c": []}, {"id": 82, "n": "عبدالجبار", "u": 0, "d": 0, "c": [{"id": 83, "n": "محمد اقبال", "u": 0, "d": 0, "c": []}, {"id": 84, "n": "محمد ریاض", "u": 0, "d": 0, "c": []}, {"id": 85, "n": "محمد اسحاق", "u": 1, "d": 0, "c": []}, {"id": 86, "n": "محمد الطاف", "u": 0, "d": 0, "c": []}, {"id": 87, "n": "محمد احتر", "u": 1, "d": 0, "c": []}, {"id": 88, "n": "محمد آصف", "u": 1, "d": 0, "c": []}, {"id": 89, "n": "عبدالکریم", "u": 0, "d": 0, "c": [{"id": 90, "n": "محمد یوسف", "u": 0, "d": 0, "c": []}, {"id": 91, "n": "محمد یونس", "u": 0, "d": 0, "c": []}, {"id": 92, "n": "محمد اصغر", "u": 0, "d": 0, "c": []}, {"id": 93, "n": "محمد اشرف", "u": 0, "d": 0, "c": []}, {"id": 94, "n": "محمد افضل", "u": 0, "d": 0, "c": []}]}, {"id": 95, "n": "عبدالعلیم", "u": 0, "d": 0, "c": []}, {"id": 96, "n": "محمد یٰسین", "u": 0, "d": 0, "c": []}, {"id": 97, "n": "محمد اکبر", "u": 0, "d": 0, "c": [{"id": 98, "n": "محمد ساجد", "u": 0, "d": 0, "c": []}, {"id": 99, "n": "محمد ماجد", "u": 0, "d": 0, "c": []}, {"id": 100, "n": "محمد شاکر", "u": 1, "d": 0, "c": []}, {"id": 101, "n": "محمد زاہد", "u": 1, "d": 0, "c": []}, {"id": 102, "n": "محمد عاصم", "u": 0, "d": 0, "c": []}, {"id": 103, "n": "محمد خالد", "u": 0, "d": 0, "c": []}, {"id": 104, "n": "محمد خالد", "u": 1, "d": 0, "c": []}, {"id": 105, "n": "محمد عامر", "u": 0, "d": 0, "c": []}]}, {"id": 106, "n": "محمد ارشد", "u": 0, "d": 0, "c": []}, {"id": 107, "n": "محمد اکرم", "u": 0, "d": 0, "c": []}, {"id": 108, "n": "محمد ابوبکر", "u": 1, "d": 0, "c": []}, {"id": 109, "n": "محمد", "u": 1, "d": 0, "c": []}, {"id": 110, "n": "محمد معاویہ", "u": 1, "d": 0, "c": []}]}], "b": "Branch 2"}, {"id": 111, "n": "رحمن برادران (باہمی تعلق کی تصدیق باقی ہے)", "u": 0, "d": 0, "b": "Branch 3", "grp": 1, "c": [{"id": 112, "n": "سیف الرحمن", "u": 0, "d": 0, "c": []}, {"id": 113, "n": "عزیز الرحمن", "u": 0, "d": 0, "c": []}, {"id": 114, "n": "حبیب الرحمن", "u": 0, "d": 0, "c": []}, {"id": 115, "n": "عبید الرحمن", "u": 0, "d": 0, "c": []}, {"id": 116, "n": "الیاس الرحمن", "u": 0, "d": 0, "c": []}, {"id": 117, "n": "شفیق الرحمن", "u": 0, "d": 0, "c": []}, {"id": 118, "n": "عتیق الرحمن", "u": 0, "d": 0, "c": []}, {"id": 119, "n": "انیس الرحمن", "u": 0, "d": 0, "c": []}, {"id": 120, "n": "مجیب الرحمن", "u": 0, "d": 0, "c": []}, {"id": 121, "n": "محمد اکرم", "u": 0, "d": 0, "c": []}, {"id": 122, "n": "محمد انور", "u": 0, "d": 0, "c": []}, {"id": 123, "n": "محمد طارق", "u": 0, "d": 0, "c": []}]}, {"id": 124, "n": "خلیل احمد برادران (باہمی تعلق کی تصدیق باقی ہے)", "u": 0, "d": 0, "b": "Branch 4", "grp": 1, "c": [{"id": 125, "n": "خلیل احمد", "u": 0, "d": 0, "c": []}, {"id": 126, "n": "جلیل احمد", "u": 0, "d": 0, "c": []}, {"id": 127, "n": "رفیق احمد", "u": 0, "d": 0, "c": []}, {"id": 128, "n": "جمیل احمد", "u": 0, "d": 0, "c": []}, {"id": 129, "n": "محمد ناصر", "u": 0, "d": 0, "c": []}, {"id": 130, "n": "محمد طاہر", "u": 0, "d": 0, "c": []}, {"id": 131, "n": "محمد منور", "u": 0, "d": 0, "c": []}, {"id": 132, "n": "محمد رمضان", "u": 1, "d": 0, "c": []}, {"id": 133, "n": "محمد یونس", "u": 0, "d": 0, "c": []}, {"id": 134, "n": "محمد اقبال", "u": 0, "d": 0, "c": []}, {"id": 135, "n": "محمد قاسم", "u": 0, "d": 0, "c": []}]}];
+const ADMIN_ID = 'admin123';
+const LS_KEY = 'shajraDataV2';
+let ROOTS;
+try { ROOTS = JSON.parse(localStorage.getItem(LS_KEY)) || structuredClone(EMBEDDED); }
+catch(e){ ROOTS = structuredClone(EMBEDDED); }
+
+const byId = new Map(), parentOf = new Map();
+function indexAll(nodes, par){ for(const n of nodes){ byId.set(n.id, n); parentOf.set(n.id, par); indexAll(n.c, n.id); } }
+function reindex(){ byId.clear(); parentOf.clear(); indexAll(ROOTS, null); }
+reindex();
+
+let expanded = new Set(), focusId = null, selId = null, admin = false;
+let viewRoots = ROOTS;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ROOTS)); }catch(e){} }
+
+/* ---------- admin settings (size, colours, home levels) ---------- */
+const SET_KEY = 'shajraSettingsV1';
+const SET_DEF = {boxW: 136, nmSize: 17.5, cardBg: '#121B2F', cardBd: '#D4AF37',
+  rootBg: '#D9A441', line: '#D4AF37', decBg: '#2E3036', decBd: '#AAABB2', homeLevels: 3,
+  lineW: 3, vGap: 122, hGap: 16};
+let SET = {...SET_DEF};
+try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
+function applySettings(){
+  const s = document.documentElement.style;
+  s.setProperty('--boxW', SET.boxW + 'px'); s.setProperty('--nmSize', SET.nmSize + 'px');
+  s.setProperty('--cardBg', SET.cardBg); s.setProperty('--cardBd', SET.cardBd);
+  s.setProperty('--rootBg', SET.rootBg); s.setProperty('--line', SET.line);
+  s.setProperty('--dec-bg', SET.decBg); s.setProperty('--dec-bd', SET.decBd);
+  s.setProperty('--lineW', SET.lineW + 'px');
+  CW = SET.boxW; LH = SET.vGap; HGAP = SET.hGap;
+  try{ localStorage.setItem(SET_KEY, JSON.stringify(SET)); }catch(e){}
+}
+
+/* defaults: homeLevels = generations visible on the home screen */
+function defaultExpand(){ /* first open: main names BIG, tree mostly closed —
+  roots + their sons only (a son opens too only if he has few children) */
+  expanded = new Set();
+  for(const r of viewRoots){ if(r.grp){ expanded.delete(r.id); continue; }
+    for(const id of openExpand(r)) expanded.add(id); }
+}
+defaultExpand();
+
+/* ---------- stats ---------- */
+function stats(){ let total=0, maxd=0;
+  (function walk(ns,d){ for(const n of ns){ if(!n.grp) total++; maxd=Math.max(maxd,d); walk(n.c,d+1); } })(ROOTS,1);
+  return {total, branches: ROOTS.length, gens: maxd}; }
+const ST = stats();
+document.getElementById('stats').innerHTML =
+  `<b>${ST.total}</b> Members &nbsp;·&nbsp; <b>${ST.branches}</b> Branches &nbsp;·&nbsp; <b>${ST.gens}</b> Generations`;
+document.getElementById('aboutStats').textContent =
+  `The tree currently holds ${ST.total} members across ${ST.branches} branches and ${ST.gens} generations.`;
+
+/* ---------- layout ---------- */
+let CW = SET.boxW, HGAP = SET.hGap, LH = SET.vGap;
+let pos = new Map(), worldW = 0, worldH = 0;
+function layout(){
+  pos = new Map(); let x = 0; const rows = [];
+  function place(n, depth){
+    const kids = (expanded.has(n.id) && !focusHidden(n)) ? n.c : [];
+    let cx;
+    if(!kids.length){ cx = x + CW/2; x += CW + HGAP; }
+    else { const cs = kids.map(k => place(k, depth+1)); cx = (cs[0] + cs[cs.length-1]) / 2; }
+    pos.set(n.id, {x: cx, y: depth * LH + 34});
+    return cx;
+  }
+  function focusHidden(n){ return false; }
+  for(const r of viewRoots){ const before = x; place(r, 0); rows.push({root: r, x0: before, x1: x}); x += 30; }
+  worldW = x; worldH = 0;
+  for(const p of pos.values()) worldH = Math.max(worldH, p.y);
+  worldH += 110;
+  return rows;
+}
+function visibleKids(n){ return expanded.has(n.id) ? n.c : []; }
+
+/* ---------- render ---------- */
+const world = document.getElementById('world'), nodesEl = document.getElementById('nodes'),
+      linksEl = document.getElementById('links'), view = document.getElementById('view');
+function render(){
+  const rows = layout();
+  linksEl.setAttribute('width', worldW); linksEl.setAttribute('height', worldH);
+  linksEl.setAttribute('viewBox', `0 0 ${worldW} ${worldH}`);
+  let paths = '', html = '';
+  function draw(n){
+    const p = pos.get(n.id); if(!p) return;
+    const kids = visibleKids(n).filter(k => pos.has(k.id));
+    if(kids.length){
+      const midY = p.y + 64 + (LH - 64) / 2;
+      let d = `M ${p.x} ${p.y + 64} L ${p.x} ${midY}`;
+      const xs = kids.map(k => pos.get(k.id).x);
+      d += ` M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`;
+      for(const k of kids){ const kp = pos.get(k.id); d += ` M ${kp.x} ${midY} L ${kp.x} ${kp.y}`; }
+      paths += `<path d="${d}"/>`;
+      kids.forEach(k => draw(k));
+    }
+  }
+  const pinId = pinActive() ? viewRoots[0].id : null;
+  for(const r of viewRoots){ if(r.id === pinId){ for(const k of visibleKids(r)) draw(k); } else draw(r); }
+  linksEl.innerHTML = paths;
+  for(const row of rows){
+    if(row.root.id === pinId) continue;
+    const rp = pos.get(row.root.id);
+    html += `<div class="blabel" style="left:${rp.x}px;top:${rp.y - 34}px">${row.root.b || ''}` +
+      (row.root.grp ? '<small>links not confirmed</small>' : '') + `</div>`;
+  }
+  function build(n, isRoot){
+    const p = pos.get(n.id); if(!p) return;
+    const node = byId.get(n.id);
+    const cls = ['node', isRoot ? 'root' : '', node.d ? 'dec' : '', node.u ? 'unv' : '',
+                 (admin && selId === n.id) ? 'sel' : ''].join(' ');
+    let sub = '';
+    if(node.d) sub = '<div class="sub">مرحوم</div>';
+    else if(isRoot && node.grp) sub = '<div class="sub">برادران</div>';
+    const q = node.u ? ' <span class="q">(?)</span>' : '';
+    const badge = node.c.length ? `<div class="badge" data-badge="${n.id}">${expanded.has(n.id) ? '▲' : '▼ ' + node.c.length}</div>` : '';
+    html += `<div class="${cls}" data-node="${n.id}" style="left:${p.x}px;top:${p.y}px">
+      <div class="nm">${node.n}${q}</div>${sub}${badge}</div>`;
+    if(expanded.has(n.id)) for(const k of node.c) build(k, false);
+  }
+  for(const r of viewRoots){ if(r.id === pinId){ if(expanded.has(r.id)) for(const k of r.c) build(k, false); }
+    else build(r, true); }
+  nodesEl.innerHTML = html;
+  showPin();
+}
+
+/* ---------- camera ---------- */
+let cam = {x: 20, y: 90, k: 1}, anim = false;
+function applyCam(){
+  if(pinActive()) clampCam();
+  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+  drawPinLink();
+}
+
+/* ---------- pinned main name ---------- */
+function pinActive(){ return (curNav.view === 'branch' || curNav.view === 'focus') && viewRoots.length === 1; }
+function pinTopPx(){ let t = headerH() + 10;
+  if(isMobile() && curNav.view !== 'home') t += 46;            /* back chip row */
+  if(curNav.view === 'focus') t += isMobile() ? 52 : 54;       /* focus pill row */
+  return t; }
+function pinBottomPx(){ const el = document.getElementById('pinRoot');
+  return pinTopPx() + (el.offsetHeight || 64); }
+function showPin(){
+  const el = document.getElementById('pinRoot');
+  const mask = document.getElementById('topMask');
+  if(!pinActive()){ el.style.display = 'none'; document.getElementById('pinSvg').style.display = 'none';
+    mask.style.display = 'none'; return; }
+  const r = viewRoots[0];
+  el.className = (r.d ? 'dec ' : '') + (r.u ? 'unv' : '');
+  const q = r.u ? ' <span class="q">(?)</span>' : '';
+  let sub = '';
+  if(r.d) sub = '<div class="sub">مرحوم</div>';
+  else if(curNav.view === 'branch' && r.b) sub = `<div class="sub" style="font-family:'Segoe UI',sans-serif">${r.b}</div>`;
+  const badge = r.c.length ? `<div class="badge" data-pin-badge="1">${expanded.has(r.id) ? '▲' : '▼ ' + r.c.length}</div>` : '';
+  el.innerHTML = `<div class="nm">${r.n}${q}</div>${sub}${badge}`;
+  el.style.top = pinTopPx() + 'px'; el.style.display = 'block';
+  mask.style.display = 'block'; mask.style.height = (pinBottomPx() + 16) + 'px';
+  document.getElementById('pinSvg').style.display = 'block';
+  drawPinLink();
+}
+function drawPinLink(){
+  const svg = document.getElementById('pinSvg');
+  if(!pinActive() || !pos || !pos.size){ svg.innerHTML = ''; return; }
+  const r = viewRoots[0];
+  const kids = expanded.has(r.id) ? r.c.filter(k => pos.has(k.id)) : [];
+  if(!kids.length){ svg.innerHTML = ''; return; }
+  const vw = view.clientWidth, cx = vw / 2, rb = pinBottomPx() + 14;
+  const rp = pos.get(r.id);
+  const busY = (rp.y + 64 + (LH - 64) / 2) * cam.k + cam.y;
+  const xs = kids.map(k => pos.get(k.id).x * cam.k + cam.x);
+  const tops = kids.map(k => pos.get(k.id).y * cam.k + cam.y);
+  const busCx = (Math.min(...xs) + Math.max(...xs)) / 2, mid = (rb + busY) / 2;
+  let d = `M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY}`;
+  d += ` M ${Math.min(...xs)} ${busY} L ${Math.max(...xs)} ${busY}`;
+  kids.forEach((k, i) => { d += ` M ${xs[i]} ${busY} L ${xs[i]} ${tops[i]}`; });
+  svg.innerHTML = `<path d="${d}" fill="none" style="stroke:var(--line);stroke-width:${SET.lineW};stroke-linecap:round;filter:drop-shadow(0 0 5px var(--line))"/>`;
+}
+document.getElementById('pinRoot').addEventListener('click', e => {
+  if(!pinActive()) return;
+  const r = viewRoots[0];
+  if(e.target.closest('[data-pin-badge]')){
+    expanded.has(r.id) ? expanded.delete(r.id) : expanded.add(r.id); fitVisible(); return; }
+  if(admin){ selId = r.id; render(); showAdminBar(); } else showDetail(r.id);
+});
+function clampCam(){
+  const rid = viewRoots[0].id; let minTop = 1e9, maxBot = -1e9, x0 = 1e9, x1 = -1e9;
+  for(const [id, p] of pos){ if(id === rid) continue;
+    minTop = Math.min(minTop, p.y); maxBot = Math.max(maxBot, p.y + 64);
+    x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2); }
+  if(minTop > 1e8) return;
+  const pinB = pinBottomPx();
+  /* neeche drag mehdood: pehli generation main naam se door nahi jati,
+     taake connector line hamesha chhoti rahe */
+  const floorY = pinB + 48 - minTop * cam.k;
+  if(cam.y > floorY + 60) cam.y = floorY + 60;
+  /* upar scroll: naam main naam ke peeche (mask ke neeche) chhupte hue upar ja sakte hain
+     taake zoom par gehri naslein bhi dekhi ja saken — lekin aakhri naam bhi
+     pin ke neeche se poori tarah gayab nahi hota */
+  const upLimit = pinB + 30 - maxBot * cam.k;
+  if(cam.y < upLimit) cam.y = upLimit;
+  const cxS = (x0 + x1) / 2 * cam.k + cam.x, bw = Math.max((x1 - x0) * cam.k, 60);
+  if(cxS < -bw * 0.35) cam.x += (-bw * 0.35 - cxS);
+  if(cxS > view.clientWidth + bw * 0.35) cam.x -= (cxS - (view.clientWidth + bw * 0.35));
+}
+function fitBox(box, padTop){
+  const vw = view.clientWidth, vh = view.clientHeight;
+  const k = Math.min(vw / (box.x1 - box.x0), vh / (box.y1 - box.y0), 1.6);
+  cam = { k, x: (vw - (box.x1 - box.x0) * k) / 2 - box.x0 * k, y: padTop - box.y0 * k };
+  world.style.transition = anim ? 'transform .45s ease' : 'none';
+  applyCam(); world.style.transition = 'none';
+}
+function headerH(){ return document.querySelector('header').offsetHeight; }
+function homeFit(){
+  render();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const targets = view.clientWidth > 900 ? viewRoots : viewRoots.slice(0, 2);
+  for(const r of targets){ (function walk(n){ const p = pos.get(n.id); if(!p) return;
+    x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2);
+    y0 = Math.min(y0, p.y - 40); y1 = Math.max(y1, p.y + 70);
+    if(expanded.has(n.id)) n.c.forEach(walk); })(r); }
+  anim = true; fitBox({x0, x1, y0, y1}, headerH() + 16); anim = false;
+}
+function fullFit(){ render(); anim = true;
+  fitBox({x0: -10, x1: worldW + 10, y0: -50, y1: worldH}, headerH() + 14); anim = false; }
+
+/* gestures: drag pan + pinch zoom + wheel, NO buttons */
+const ptrs = new Map(); let pinchD = 0;
+view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if(ptrs.size === 2){ const a = [...ptrs.values()]; pinchD = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); } });
+view.addEventListener('pointermove', e => { if(!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if(ptrs.size === 1){ cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; applyCam(); }
+  else if(ptrs.size === 2){ const a = [...ptrs.values()];
+    const d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y);
+    const mx = (a[0].x+a[1].x)/2, my = (a[0].y+a[1].y)/2 - view.getBoundingClientRect().top;
+    zoomAt(mx, my, d / pinchD); pinchD = d; } });
+function endPtr(e){ ptrs.delete(e.pointerId); }
+view.addEventListener('pointerup', endPtr); view.addEventListener('pointercancel', endPtr);
+function zoomAt(mx, my, f){
+  /* pinned view me zoom hamesha MAIN NAAM ke neeche wale point se hota hai —
+     is liye zoom karne par neeche ke naam upar nahi uthte, sirf neeche ki taraf phailte hain */
+  if(pinActive()){ mx = view.clientWidth / 2; my = pinBottomPx(); }
+  const k2 = Math.min(2.6, Math.max(0.12, cam.k * f));
+  cam.x = mx - (mx - cam.x) * (k2 / cam.k); cam.y = my - (my - cam.y) * (k2 / cam.k); cam.k = k2; applyCam(); }
+view.addEventListener('wheel', e => { e.preventDefault();
+  const r = view.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.09 : 0.92); }, {passive: false});
+view.addEventListener('dblclick', () => fitVisible());
+
+/* ---------- interactions ---------- */
+let downAt = null;
+view.addEventListener('pointerdown', e => { downAt = {x: e.clientX, y: e.clientY, t: Date.now()}; });
+view.addEventListener('pointerup', e => {
+  if(!downAt) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+  downAt = null; if(moved > 10) return;
+  /* pointer capture retargets events to #view, so e.target is useless here —
+     find the tapped element from the tap coordinates instead */
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  if(!hit) return;
+  const badge = hit.closest('[data-badge]');
+  if(badge){ const id = +badge.dataset.badge;
+    expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+    if(pinActive()) fitVisible(); else render(); return; }
+  const el = hit.closest('[data-node]');
+  if(el){ const id = +el.dataset.node;
+    if(admin){ selId = id; render(); showAdminBar(); } else showDetail(id); }
+  else if(!admin) hideDetail();
+});
+function fatherName(id){ const p = parentOf.get(id); return p ? byId.get(p).n : null; }
+function showDetail(id){
+  const n = byId.get(id), f = fatherName(id);
+  const p = document.getElementById('detailPanel');
+  p.innerHTML = `<button class="x" onclick="hideDetail()">✕</button>
+    <div class="dn">${n.n}${n.u ? ' <span style="color:#FF5451;font-size:15px">(?)</span>' : ''}</div>
+    <div class="di">
+      ${f ? `والد: <b>${f}</b><br>` : `<b>${n.b || 'Root'}</b><br>`}
+      ${n.c.length ? `بچے: <b>${n.c.length}</b>` : 'بچے: <b>—</b>'}
+      ${n.d ? `<br><b style="color:#AAABB2">مرحوم</b>` : ''}
+      ${n.u ? `<br><b style="color:#FF8982">یہ نام ابھی تصدیق شدہ نہیں (?)</b>` : ''}
+    </div>
+    <div class="drow">
+      <button class="btn btn-gold" onclick="focusOn(${id})">🌳 Focus Tree</button>
+      <button class="btn btn-blue" onclick="relWith(${id})">👥 Relationship</button>
+      ${n.c.length ? `<button class="btn btn-out" onclick="toggleNode(${id})">${expanded.has(id) ? 'Collapse' : 'Expand'}</button>` : ''}
+    </div>`;
+  p.style.display = 'block';
+}
+function hideDetail(){ document.getElementById('detailPanel').style.display = 'none'; }
+function toggleNode(id){ expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+  if(pinActive()) fitVisible(); else render(); }
+/* ---------- navigation (history-aware: phone Back stays inside the site) ---------- */
+const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+let curNav = {view: 'home'};
+function openExpand(root){
+  const s = new Set([root.id]);
+  for(const c of root.c) if(c.c.length <= 6) s.add(c.id);
+  return s;
+}
+function fitVisible(){
+  render();
+  if(pinActive()){
+    /* pinned view: fit the generations BELOW the fixed main name */
+    const rid = viewRoots[0].id;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for(const [id, p] of pos){ if(id === rid) continue;
+      x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2);
+      y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + 64); }
+    if(x1 < 0){ return; }
+    const vw = view.clientWidth, vh = view.clientHeight, pinB = pinBottomPx();
+    /* side margin: cards hamesha screen ke ANDAR fit hon, borders na katein */
+    let k = Math.min((vw - 40) / (x1 - x0), (vh - pinB - 100) / Math.max(y1 - y0, 1), 1.35);
+    k = Math.max(k, 0.4);
+    world.style.transition = 'transform .45s ease';
+    cam = { k, x: (vw - (x1 - x0) * k) / 2 - x0 * k, y: pinB + 56 - y0 * k };
+    applyCam(); world.style.transition = 'none';
+    return;
+  }
+  /* Fit only the FIRST TWO LEVELS: the main (root) name stays big and fixed
+     at the top-centre; deeper/wider rows are reached by drag & pinch. */
+  let minY = 1e9; for(const p of pos.values()) minY = Math.min(minY, p.y);
+  const grpRoot = viewRoots.length === 1 && viewRoots[0].grp;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for(const p of pos.values()){ if(!grpRoot && p.y > minY + LH + 4) continue;
+    x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2);
+    y0 = Math.min(y0, p.y - 40); y1 = Math.max(y1, p.y + 74); }
+  if(x1 < 0){ return; }
+  const vw = view.clientWidth, vh = view.clientHeight;
+  let k = Math.min((vw - 40) / (x1 - x0), vh / (y1 - y0), 1.35);
+  k = Math.max(k, 0.4);
+  world.style.transition = 'transform .45s ease';
+  cam = { k, x: (vw - (x1 - x0) * k) / 2 - x0 * k, y: headerH() + 14 - y0 * k };
+  applyCam(); world.style.transition = 'none';
+}
+function applyNav(n){
+  curNav = n; hideDetail(); closeVeils();
+  const cards = document.getElementById('homeCards');
+  const back = document.getElementById('backChip');
+  const fb = document.getElementById('focusBar');
+  fb.style.display = 'none';
+  if(n.view === 'home' && isMobile()){
+    focusId = null; viewRoots = ROOTS; showPin();
+    cards.style.display = 'block'; cards.style.top = headerH() + 'px';
+    view.style.display = 'none'; back.style.display = 'none';
+    document.getElementById('ctl').style.display = 'none';
+    return;
+  }
+  cards.style.display = 'none'; view.style.display = 'block';
+  document.getElementById('ctl').style.display = 'flex';
+  back.style.display = (n.view !== 'home' && isMobile()) ? 'block' : 'none';
+  back.style.top = (headerH() + 10) + 'px';
+  if(n.view === 'home'){
+    focusId = null; viewRoots = ROOTS; defaultExpand(); markTabs(null); showPin(); fitVisible();
+  } else if(n.view === 'full'){
+    focusId = null; viewRoots = ROOTS; defaultExpand(); markTabs(null); showPin(); fitVisible();
+  } else if(n.view === 'branch'){
+    focusId = null; const r = byId.get(n.rootId); viewRoots = [r];
+    expanded = openExpand(r); markTabs(n.rootId); showPin(); fitVisible();
+  } else if(n.view === 'focus'){
+    focusId = n.id; const node = byId.get(n.id); viewRoots = [node];
+    expanded = openExpand(node); markTabs(null);
+    document.getElementById('focusName').textContent = node.n;
+    fb.style.display = 'flex'; fb.style.top = (headerH() + (isMobile() ? 54 : 10)) + 'px';
+    showPin(); fitVisible();
+  }
+}
+function goNav(n){ history.pushState({nav: n}, ''); applyNav(n); }
+function focusOn(id){ goNav({view: 'focus', id}); }
+document.getElementById('exitFocus').onclick = () => history.back();
+document.getElementById('backChip').onclick = () => history.back();
+window.addEventListener('popstate', e => {
+  if(anyVeilOpen()){ closeVeils(); history.pushState({nav: curNav}, ''); return; }
+  applyNav((e.state && e.state.nav) || {view: 'home'});
+});
+document.getElementById('expAll').onclick = () => { for(const id of byId.keys()) expanded.add(id);
+  if(pinActive()) fitVisible(); else render(); };
+document.getElementById('colAll').onclick = () => { expanded = new Set(viewRoots.map(r => r.id)); render(); fitVisible(); };
+
+/* home cards (mobile) + tabs (desktop) */
+function countPersons(n){ return (n.grp ? 0 : 1) + n.c.reduce((a, k) => a + countPersons(k), 0); }
+function buildHome(){
+  const cards = document.getElementById('homeCards');
+  cards.innerHTML = `<div class="ttl"><div class="ur">اپنی شاخ منتخب کریں</div>
+    <div class="en">Select a branch to open its tree</div></div>` +
+    `<div class="bcard full" data-full="1">
+      <div class="bn">مکمل شجرہ</div>
+      <div class="bi"><b>View Full Tree</b> &nbsp;·&nbsp; All ${countPersons(ROOTS[0]) + countPersons(ROOTS[1]) + countPersons(ROOTS[2]) + countPersons(ROOTS[3])} Members together</div>
+    </div>` +
+    ROOTS.map(r => `<div class="bcard" data-branch="${r.id}">
+      <div class="bn">${r.n}</div>
+      <div class="bi"><b>${r.b || ''}</b> &nbsp;·&nbsp; ${countPersons(r)} Members${r.grp ? ' &nbsp;·&nbsp; links not confirmed' : ''}</div>
+    </div>`).join('');
+  cards.querySelectorAll('[data-branch]').forEach(el =>
+    el.onclick = () => goNav({view: 'branch', rootId: +el.dataset.branch}));
+  const fullCard = cards.querySelector('[data-full]');
+  if(fullCard) fullCard.onclick = () => goNav({view: 'full'});
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = `<button class="btn on" data-tab="all">All</button>` +
+    ROOTS.map(r => `<button class="btn" data-tab="${r.id}">${r.b || ''}</button>`).join('');
+  tabs.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => {
+    if(el.dataset.tab === 'all') goNav({view: 'home'});
+    else goNav({view: 'branch', rootId: +el.dataset.tab}); });
+}
+function markTabs(rootId){
+  document.querySelectorAll('#tabs [data-tab]').forEach(el =>
+    el.classList.toggle('on', rootId === null ? el.dataset.tab === 'all' : +el.dataset.tab === rootId));
+}
+
+/* ---------- search ---------- */
+const sBox = document.getElementById('searchBox'), sRes = document.getElementById('searchRes');
+function allPersons(){ return [...byId.values()]; }
+function sugHTML(list){ return list.map(n =>
+  `<div class="sitem" data-pick="${n.id}"><span class="sn">${n.n}</span>
+   <span class="sf">${fatherName(n.id) ? 'بن ' + fatherName(n.id) : (n.b || 'Root')}</span></div>`).join(''); }
+sBox.addEventListener('input', () => {
+  const q = sBox.value.trim(); if(!q){ sRes.style.display = 'none'; return; }
+  const hits = allPersons().filter(n => n.n.includes(q)).slice(0, 9);
+  sRes.innerHTML = hits.length ? sugHTML(hits) : '<div class="sitem"><span class="sf">No match</span></div>';
+  sRes.style.display = 'block';
+});
+sRes.addEventListener('click', e => { const it = e.target.closest('[data-pick]'); if(!it) return;
+  sRes.style.display = 'none'; sBox.value = ''; focusOn(+it.dataset.pick); });
+document.addEventListener('click', e => { if(!e.target.closest('#searchWrap')) sRes.style.display = 'none'; });
+
+/* ---------- relationship finder ---------- */
+let relSel = {A: null, B: null};
+function wireRel(inputId, dropId, key){
+  const inp = document.getElementById(inputId), drop = document.getElementById(dropId);
+  inp.addEventListener('input', () => { relSel[key] = null;
+    const q = inp.value.trim(); if(!q){ drop.style.display = 'none'; return; }
+    const hits = allPersons().filter(n => n.n.includes(q)).slice(0, 7);
+    drop.innerHTML = hits.length ? sugHTML(hits) : '<div class="sitem"><span class="sf">No match</span></div>';
+    drop.style.display = 'block'; });
+  drop.addEventListener('click', e => { const it = e.target.closest('[data-pick]'); if(!it) return;
+    const n = byId.get(+it.dataset.pick); relSel[key] = n.id;
+    inp.value = n.n + (fatherName(n.id) ? ' بن ' + fatherName(n.id) : '');
+    drop.style.display = 'none'; });
+}
+wireRel('relA', 'dropA', 'A'); wireRel('relB', 'dropB', 'B');
+document.getElementById('relBtn').onclick = () => openVeil('relVeil');
+document.getElementById('relSwap').onclick = () => {
+  [relSel.A, relSel.B] = [relSel.B, relSel.A];
+  const a = document.getElementById('relA'), b = document.getElementById('relB');
+  [a.value, b.value] = [b.value, a.value]; };
+function relWith(id){ hideDetail(); openVeil('relVeil');
+  relSel.A = id; const n = byId.get(id);
+  document.getElementById('relA').value = n.n + (fatherName(id) ? ' بن ' + fatherName(id) : ''); }
+function ancestors(id){ const m = new Map(); let cur = id, d = 0;
+  while(cur){ m.set(cur, d); cur = parentOf.get(cur); d++; } return m; }
+function relPhrase(aId, bId){
+  if(aId === bId) return {t: 'یہ ایک ہی شخص ہیں', chain: ''};
+  const A = ancestors(aId), B = ancestors(bId);
+  let lca = null, best = 1e9;
+  for(const [id, da] of A){ if(B.has(id) && da + B.get(id) < best){ best = da + B.get(id); lca = id; } }
+  if(lca === null) return {t: 'دونوں کا براہِ راست رشتہ اس درخت میں موجود نہیں — یہ الگ شاخوں سے ہیں', chain: ''};
+  const dA = A.get(lca), dB = B.get(lca);
+  const anc = {1: 'والد', 2: 'دادا', 3: 'پردادا'}, des = {1: 'بیٹا', 2: 'پوتا', 3: 'پڑپوتا'};
+  let rel;
+  if(dA === 0) rel = anc[dB] || 'اجداد میں سے بزرگ';
+  else if(dB === 0) rel = des[dA] || 'نسل میں سے';
+  else if(dA === 1 && dB === 1) rel = 'بھائی';
+  else if(dA === 1) rel = dB === 2 ? 'چچا' : 'دادا کے بھائی';
+  else if(dB === 1) rel = dA === 2 ? 'بھتیجا' : 'بھائی کی نسل سے';
+  else rel = (dA === 2 && dB === 2) ? 'چچا زاد بھائی' : 'رشتے میں کزن';
+  const upA = []; let c = aId; while(c !== lca){ upA.push(byId.get(c).n); c = parentOf.get(c); } upA.push(byId.get(lca).n);
+  const dnB = []; c = bId; while(c !== lca){ dnB.unshift(byId.get(c).n); c = parentOf.get(c); }
+  const chain = [...upA, ...dnB].join(' ← ');
+  return {t: `${byId.get(aId).n}، ${byId.get(bId).n} کے ${rel} ہیں`, chain};
+}
+document.getElementById('relGo').onclick = () => {
+  const out = document.getElementById('relOut');
+  if(!relSel.A || !relSel.B){ document.getElementById('relText').textContent = 'پہلے دونوں نام منتخب کریں';
+    out.style.display = 'block'; return; }
+  const r = relPhrase(relSel.A, relSel.B);
+  document.getElementById('relText').textContent = r.t;
+  document.getElementById('relChain').textContent = r.chain;
+  out.style.display = 'block';
+};
+
+/* ---------- about / veils ---------- */
+function anyVeilOpen(){ return [...document.querySelectorAll('.veil')].some(v => v.style.display === 'flex'); }
+function closeVeils(){ document.querySelectorAll('.veil').forEach(v => v.style.display = 'none'); }
+function openVeil(id){ document.getElementById(id).style.display = 'flex';
+  history.pushState({modal: id}, ''); }
+document.getElementById('aboutBtn').onclick = () => openVeil('aboutVeil');
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => history.back());
+document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e => {
+  if(e.target === v) history.back(); }));
+
+/* ---------- admin ---------- */
+document.getElementById('adminBtn').onclick = () => {
+  if(admin){ admin = false; selId = null; document.getElementById('adminBar').style.display = 'none'; render(); return; }
+  const id = prompt('Enter Admin ID:');
+  if(id === ADMIN_ID){ admin = true;
+    document.getElementById('adminBar').style.display = 'flex';
+    document.getElementById('admWho').textContent = '— tap any name —';
+    document.getElementById('admApprove').style.display = 'none';
+    alert('Admin mode ON — tap any name to select it, or open Settings.'); }
+  else if(id !== null) alert('Wrong Admin ID'); };
+function showAdminBar(){ const bar = document.getElementById('adminBar');
+  bar.style.display = 'flex';
+  document.getElementById('admWho').textContent = selId ? byId.get(selId).n : '—';
+  document.getElementById('admApprove').style.display = (selId && byId.get(selId).u) ? '' : 'none';
+  document.getElementById('admDec').textContent = (selId && byId.get(selId).d) ? '⚰️ زندہ کرو' : '⚰️ مرحوم'; }
+document.getElementById('admDone').onclick = () => { admin = false; selId = null;
+  document.getElementById('adminBar').style.display = 'none'; render(); };
+document.getElementById('admEdit').onclick = () => { if(!selId) return;
+  const n = byId.get(selId); const v = prompt('Edit name:', n.n); if(v && v.trim()){ n.n = v.trim(); }
+  const d = confirm('کیا یہ شخص مرحوم ہے؟\nOK = مرحوم · Cancel = زندہ'); n.d = d ? 1 : 0;
+  save(); reindex(); render(); showAdminBar(); };
+document.getElementById('admAdd').onclick = () => { if(!selId) return;
+  const v = prompt('New child name (Urdu):'); if(!v || !v.trim()) return;
+  let mx = 0; for(const id of byId.keys()) mx = Math.max(mx, id);
+  byId.get(selId).c.push({id: mx + 1, n: v.trim(), u: 1, d: 0, c: []});
+  expanded.add(selId); save(); reindex(); render(); };
+document.getElementById('admDec').onclick = () => { if(!selId) return;
+  const n = byId.get(selId); n.d = n.d ? 0 : 1; save(); render(); showAdminBar(); };
+document.getElementById('admApprove').onclick = () => { if(!selId) return;
+  byId.get(selId).u = 0; save(); render(); showAdminBar(); };
+document.getElementById('admDel').onclick = () => { if(!selId) return;
+  const n = byId.get(selId);
+  if(!confirm(`Remove "${n.n}" and all descendants?`)) return;
+  const pid = parentOf.get(selId);
+  if(pid) byId.get(pid).c = byId.get(pid).c.filter(k => k.id !== selId);
+  else ROOTS = ROOTS.filter(r => r.id !== selId);
+  if(focusId === selId){ focusId = null; viewRoots = ROOTS; document.getElementById('focusBar').style.display = 'none'; }
+  selId = null; save(); reindex(); buildHome(); applyNav({view: 'home'}); showAdminBar(); };
+
+/* ---------- settings panel ---------- */
+function fillSettings(){
+  document.getElementById('setBoxW').value = SET.boxW;
+  document.getElementById('setBoxWV').textContent = SET.boxW;
+  document.getElementById('setNm').value = SET.nmSize;
+  document.getElementById('setNmV').textContent = SET.nmSize;
+  document.getElementById('setLineW').value = SET.lineW;
+  document.getElementById('setVGap').value = SET.vGap;
+  document.getElementById('setHGap').value = SET.hGap;
+  fillSettingsLabels();
+
+  document.getElementById('setCardBg').value = SET.cardBg;
+  document.getElementById('setCardBd').value = SET.cardBd;
+  document.getElementById('setRootBg').value = SET.rootBg;
+  document.getElementById('setLine').value = SET.line;
+  document.getElementById('setDecBg').value = SET.decBg;
+  document.getElementById('setDecBd').value = SET.decBd;
+}
+document.getElementById('admSet').onclick = () => { fillSettings(); openVeil('setVeil'); };
+function bindSet(id, key, isNum){ document.getElementById(id).addEventListener('input', e => {
+  SET[key] = isNum ? parseFloat(e.target.value) : e.target.value;
+  fillSettingsLabels(); applySettings(); render(); }); }
+function fillSettingsLabels(){ document.getElementById('setBoxWV').textContent = SET.boxW;
+  document.getElementById('setNmV').textContent = SET.nmSize;
+  document.getElementById('setLineWV').textContent = SET.lineW;
+  document.getElementById('setVGapV').textContent = SET.vGap;
+  document.getElementById('setHGapV').textContent = SET.hGap; }
+bindSet('setBoxW', 'boxW', true); bindSet('setNm', 'nmSize', true);
+bindSet('setLineW', 'lineW', true); bindSet('setVGap', 'vGap', true); bindSet('setHGap', 'hGap', true);
+bindSet('setCardBg', 'cardBg'); bindSet('setCardBd', 'cardBd');
+bindSet('setRootBg', 'rootBg'); bindSet('setLine', 'line');
+bindSet('setDecBg', 'decBg'); bindSet('setDecBd', 'decBd');
+document.getElementById('setReset').onclick = () => { SET = {...SET_DEF};
+  fillSettings(); applySettings(); applyNav(curNav); };
+
+/* ---------- init ---------- */
+applySettings();
+function placeBars(){ document.getElementById('view').style.top = '0px';
+  document.getElementById('ctl').style.top = 'auto';
+  if(focusId) document.getElementById('focusBar').style.top = (headerH() + (isMobile() ? 54 : 10)) + 'px';
+  if(pinActive()) showPin(); }
+let lastMobile = isMobile();
+window.addEventListener('resize', () => { placeBars();
+  const m = isMobile();
+  if(m !== lastMobile){ lastMobile = m; applyNav(curNav); } });
+buildHome();
+history.replaceState({nav: {view: 'home'}}, '');
+placeBars(); applyNav({view: 'home'});
+</script>
+</body>
+</html>
