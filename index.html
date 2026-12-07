@@ -103,6 +103,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 #legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 /* ---------- modals ---------- */
 .veil{position:fixed;inset:0;background:rgba(3,7,15,.66);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+#setVeil{background:rgba(3,7,15,.35);align-items:flex-start;padding-top:12px}
 .panel{background:rgba(11,21,40,.97);border:1.6px solid var(--gold);border-radius:20px;max-width:520px;width:100%;
   max-height:88vh;overflow:auto;padding:22px;box-shadow:0 0 34px rgba(212,175,55,.35),0 24px 60px rgba(0,0,0,.6)}
 .panel h2{color:var(--gold-b);font-size:19px;margin-bottom:4px}
@@ -134,6 +135,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 #adminBar .btn{padding:8px 13px;font-size:12.5px}
 #adminBar .who{width:100%;text-align:center;font-size:12px;color:#c8d6ee}
 #adminBar .who span{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16px;color:#fff}
+#linePanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
+  width:min(430px,94vw);background:rgba(5,10,20,.97);border:1.6px solid #fff;border-radius:16px;
+  padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+#linePanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
+#linePanel .fld{margin-bottom:9px}
+#linePanel .fld label{display:block;font-size:10.5px;letter-spacing:1.2px;color:#9FB4D8;margin-bottom:5px}
+#linePanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
 .aboutTx{font-size:13.5px;line-height:1.75;color:#e6edf9}
 .aboutTx .ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16.5px;line-height:2;color:#FFE088}
 .lchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
@@ -228,6 +236,21 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   <button class="btn btn-gold" id="admDone">Done</button>
 </div>
 
+<div id="linePanel">
+  <div class="who" id="lpTitle">Line</div>
+  <div class="fld"><label>THICKNESS — <span id="lpWV"></span>px</label>
+    <input type="range" id="lpW" min="1" max="9" step="0.5" style="padding:0;width:100%"></div>
+  <div class="fld" id="lpLenFld"><label>LENGTH / FAASLA — <span id="lpDyV"></span>px</label>
+    <input type="range" id="lpDy" min="0" max="90" step="2" style="padding:0;width:100%"></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-out" id="lpApplyAll">Apply to all</button>
+    <button class="btn btn-out" id="lpReset">Reset line</button>
+    <button class="btn btn-gold" id="lpSave">💾 Save</button>
+    <button class="btn btn-out" id="lpClose">✕</button>
+  </div>
+  <div class="hint" id="lpMsg">Changes live nazar ayengi — Save dabane par save hongi</div>
+</div>
+
 <div class="veil" id="setVeil"><div class="panel">
   <button class="x" data-x="setVeil">✕</button>
   <h2>⚙️ Admin Settings</h2>
@@ -251,6 +274,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
     <div class="fld"><label>مرحوم BORDER</label><input type="color" id="setDecBd" style="height:42px;padding:4px"></div>
   </div>
   <button class="btn btn-out" id="setReset" style="width:100%;margin-top:6px">Reset to defaults</button>
+  <button class="btn btn-gold" id="setSave" style="width:100%;margin-top:8px;padding:12px;font-size:14px">💾 Save</button>
 </div></div>
 
 <div class="veil" id="relVeil"><div class="panel">
@@ -295,6 +319,16 @@ function reindex(){ byId.clear(); parentOf.clear(); indexAll(ROOTS, null); }
 reindex();
 
 let expanded = new Set(), focusId = null, selId = null, admin = false;
+/* per-line edits (admin): segId -> {w: thickness, dy: extra length}
+   segId: 'p<parentId>' = parent ki seedhi line, 'b<parentId>' = horizontal line,
+          'c<childId>' = bache ki seedhi line. Sirf usi line par apply hota hai. */
+let lineEdits = {};
+try{ lineEdits = JSON.parse(localStorage.getItem('shajraLineEditsV1') || '{}') || {}; }catch(e){ lineEdits = {}; }
+let selSeg = null;
+function saveLineEdits(){ try{ localStorage.setItem('shajraLineEditsV1', JSON.stringify(lineEdits)); }catch(e){} }
+function segW(id, dflt){ const e = lineEdits[id]; return (e && e.w) ? e.w : dflt; }
+function segDy(id){ const e = lineEdits[id]; return (e && e.dy) ? e.dy : 0; }
+function setSeg(id, k, v){ if(v == null) return; lineEdits[id] = {...(lineEdits[id] || {}), [k]: v}; }
 let viewRoots = ROOTS;
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ROOTS)); }catch(e){} }
 
@@ -343,16 +377,18 @@ let curLH = LH; const LMIN = 76, GLUE = 34;
 let pos = new Map(), worldW = 0, worldH = 0;
 function layout(){
   pos = new Map(); let x = 0; const rows = [];
-  function place(n, depth){
+  function place(n, depth, acc){
     const kids = (expanded.has(n.id) && !focusHidden(n)) ? n.c : [];
+    const myDy = segDy('c' + n.id);
     let cx;
     if(!kids.length){ cx = x + CW/2; x += CW + HGAP; }
-    else { const cs = kids.map(k => place(k, depth+1)); cx = (cs[0] + cs[cs.length-1]) / 2; }
-    pos.set(n.id, {x: cx, y: depth * curLH + 34});
+    else { const cs = kids.map(k => place(k, depth + 1, acc + myDy + segDy('p' + n.id)));
+      cx = (cs[0] + cs[cs.length-1]) / 2; }
+    pos.set(n.id, {x: cx, y: depth * curLH + 34 + acc + myDy});
     return cx;
   }
   function focusHidden(n){ return false; }
-  for(const r of viewRoots){ const before = x; place(r, 0); rows.push({root: r, x0: before, x1: x}); x += 30; }
+  for(const r of viewRoots){ const before = x; place(r, 0, 0); rows.push({root: r, x0: before, x1: x}); x += 30; }
   worldW = x; worldH = 0;
   for(const p of pos.values()) worldH = Math.max(worldH, p.y);
   worldH += 110;
@@ -368,16 +404,21 @@ function render(){
   linksEl.setAttribute('width', worldW); linksEl.setAttribute('height', worldH);
   linksEl.setAttribute('viewBox', `0 0 ${worldW} ${worldH}`);
   let paths = '', html = '';
+  function segPath(d, id){
+    const w = segW(id, SET.lineW), sel = selSeg === id;
+    paths += `<path d="${d}" data-seg="${id}" fill="none" style="stroke:${sel ? '#FFFFFF' : 'var(--line)'};stroke-width:${w};stroke-linecap:round;filter:drop-shadow(0 0 5px ${sel ? '#FFFFFF' : 'var(--line)'})"/>`;
+    paths += `<path d="${d}" data-seg="${id}" fill="none" style="stroke:rgba(0,0,0,0);stroke-width:16;pointer-events:stroke"/>`;
+  }
   function draw(n){
     const p = pos.get(n.id); if(!p) return;
     const kids = visibleKids(n).filter(k => pos.has(k.id));
     if(kids.length){
-      const midY = p.y + 64 + (curLH - 64) / 2;
-      let d = `M ${p.x} ${p.y + 64} L ${p.x} ${midY}`;
+      const midY = p.y + 64 + (curLH - 64) / 2 + segDy('p' + n.id);
+      segPath(`M ${p.x} ${p.y + 64} L ${p.x} ${midY}`, 'p' + n.id);
       const xs = kids.map(k => pos.get(k.id).x);
-      d += ` M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`;
-      for(const k of kids){ const kp = pos.get(k.id); d += ` M ${kp.x} ${midY} L ${kp.x} ${kp.y}`; }
-      paths += `<path d="${d}"/>`;
+      segPath(`M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`, 'b' + n.id);
+      for(const k of kids){ const kp = pos.get(k.id);
+        segPath(`M ${kp.x} ${midY} L ${kp.x} ${kp.y}`, 'c' + k.id); }
       kids.forEach(k => draw(k));
     }
   }
@@ -464,10 +505,13 @@ function drawPinLink(){
   if(kidsTop < rb + 4){ svg.innerHTML = ''; return; }
   const busY = rb + (kidsTop - rb) / 2;
   const busCx = (Math.min(...xs) + Math.max(...xs)) / 2, mid = (rb + busY) / 2;
-  let d = `M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY}`;
-  d += ` M ${Math.min(...xs)} ${busY} L ${Math.max(...xs)} ${busY}`;
-  kids.forEach((k, i) => { d += ` M ${xs[i]} ${busY} L ${xs[i]} ${tops[i]}`; });
-  svg.innerHTML = `<path d="${d}" fill="none" style="stroke:var(--line);stroke-width:${SET.lineW};stroke-linecap:round;filter:drop-shadow(0 0 5px var(--line))"/>`;
+  const mk = (d, id) => { const w = segW(id, SET.lineW), sel = selSeg === id;
+    return `<path d="${d}" data-seg="${id}" fill="none" style="stroke:${sel ? '#FFFFFF' : 'var(--line)'};stroke-width:${w};stroke-linecap:round;filter:drop-shadow(0 0 5px ${sel ? '#FFFFFF' : 'var(--line)'})"/>` +
+           `<path d="${d}" data-seg="${id}" fill="none" style="stroke:rgba(0,0,0,0);stroke-width:16;pointer-events:stroke"/>`; };
+  let out = mk(`M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY}`, 'p' + r.id);
+  out += mk(`M ${Math.min(...xs)} ${busY} L ${Math.max(...xs)} ${busY}`, 'b' + r.id);
+  kids.forEach((k, i) => { out += mk(`M ${xs[i]} ${busY} L ${xs[i]} ${tops[i]}`, 'c' + k.id); });
+  svg.innerHTML = out;
 }
 document.getElementById('pinRoot').addEventListener('click', e => {
   if(!pinActive()) return;
@@ -583,9 +627,12 @@ view.addEventListener('pointerup', e => {
   if(badge){ const id = +badge.dataset.badge;
     expanded.has(id) ? expanded.delete(id) : expanded.add(id);
     if(pinActive()) fitVisible(); else render(); return; }
+  const seg = hit.closest('[data-seg]');
+  if(seg){ if(admin) openLinePanel(seg.dataset.seg); return; }
   const el = hit.closest('[data-node]');
   if(el){ const id = +el.dataset.node;
-    if(admin){ selId = id; render(); showAdminBar(); } else showDetail(id); }
+    if(admin){ selId = id; selSeg = null; document.getElementById('linePanel').style.display = 'none';
+      render(); showAdminBar(); } else showDetail(id); }
   else if(!admin) hideDetail();
 });
 function fatherName(id){ const p = parentOf.get(id); return p ? byId.get(p).n : null; }
@@ -811,7 +858,8 @@ document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e =>
 
 /* ---------- admin ---------- */
 document.getElementById('adminBtn').onclick = () => {
-  if(admin){ admin = false; selId = null; document.getElementById('adminBar').style.display = 'none'; render(); return; }
+  if(admin){ admin = false; selId = null; selSeg = null; document.getElementById('adminBar').style.display = 'none';
+    document.getElementById('linePanel').style.display = 'none'; render(); return; }
   const id = prompt('Enter Admin ID:');
   if(id === ADMIN_ID){ admin = true;
     document.getElementById('adminBar').style.display = 'flex';
@@ -824,8 +872,9 @@ function showAdminBar(){ const bar = document.getElementById('adminBar');
   document.getElementById('admWho').textContent = selId ? byId.get(selId).n : '—';
   document.getElementById('admApprove').style.display = (selId && byId.get(selId).u) ? '' : 'none';
   document.getElementById('admDec').textContent = (selId && byId.get(selId).d) ? '⚰️ زندہ کرو' : '⚰️ مرحوم'; }
-document.getElementById('admDone').onclick = () => { admin = false; selId = null;
-  document.getElementById('adminBar').style.display = 'none'; render(); };
+document.getElementById('admDone').onclick = () => { admin = false; selId = null; selSeg = null;
+  document.getElementById('adminBar').style.display = 'none';
+  document.getElementById('linePanel').style.display = 'none'; render(); };
 document.getElementById('admEdit').onclick = () => { if(!selId) return;
   const n = byId.get(selId); const v = prompt('Edit name:', n.n); if(v && v.trim()){ n.n = v.trim(); }
   const d = confirm('کیا یہ شخص مرحوم ہے؟\nOK = مرحوم · Cancel = زندہ'); n.d = d ? 1 : 0;
@@ -882,6 +931,50 @@ bindSet('setRootBg', 'rootBg'); bindSet('setLine', 'line');
 bindSet('setDecBg', 'decBg'); bindSet('setDecBd', 'decBd');
 document.getElementById('setReset').onclick = () => { SET = {...SET_DEF};
   fillSettings(); applySettings(); applyNav(curNav); };
+document.getElementById('setSave').onclick = (e) => { applySettings(); saveLineEdits();
+  const b = e.target; const old = b.textContent; b.textContent = '✓ Saved';
+  setTimeout(() => { b.textContent = old; }, 1400); };
+
+/* ---------- per-line edit panel (admin) ---------- */
+function openLinePanel(id){
+  selSeg = id; hideDetail();
+  document.getElementById('adminBar').style.display = 'none';
+  const t = id[0];
+  document.getElementById('lpTitle').textContent = t === 'b' ? '↔ Horizontal Line' : '↕ Vertical Line';
+  document.getElementById('lpLenFld').style.display = t === 'b' ? 'none' : 'block';
+  document.getElementById('lpApplyAll').textContent =
+    t === 'b' ? 'Apply to ALL horizontal lines' : 'Apply to ALL vertical lines';
+  document.getElementById('lpMsg').textContent = 'Changes live nazar ayengi — Save dabane par save hongi';
+  syncLinePanel();
+  document.getElementById('linePanel').style.display = 'block';
+  render();
+}
+function syncLinePanel(){ if(!selSeg) return; const e = lineEdits[selSeg] || {};
+  const w = e.w || SET.lineW, dy = e.dy || 0;
+  document.getElementById('lpW').value = w; document.getElementById('lpWV').textContent = w;
+  document.getElementById('lpDy').value = dy; document.getElementById('lpDyV').textContent = dy; }
+document.getElementById('lpW').addEventListener('input', (e) => { if(!selSeg) return;
+  setSeg(selSeg, 'w', +e.target.value);
+  document.getElementById('lpWV').textContent = e.target.value; render(); });
+document.getElementById('lpDy').addEventListener('input', (e) => { if(!selSeg) return;
+  setSeg(selSeg, 'dy', +e.target.value);
+  document.getElementById('lpDyV').textContent = e.target.value; render(); });
+document.getElementById('lpApplyAll').onclick = () => { if(!selSeg) return;
+  const t = selSeg[0], cur = lineEdits[selSeg] || {};
+  for(const n of byId.values()){
+    if(t === 'b'){ setSeg('b' + n.id, 'w', cur.w); }
+    else { setSeg('p' + n.id, 'w', cur.w); setSeg('c' + n.id, 'w', cur.w);
+      if(t === 'p') setSeg('p' + n.id, 'dy', cur.dy);
+      if(t === 'c') setSeg('c' + n.id, 'dy', cur.dy); }
+  }
+  render(); document.getElementById('lpMsg').textContent = 'Sab lines par apply ho gaya — ab Save dabao'; };
+document.getElementById('lpReset').onclick = () => { if(!selSeg) return;
+  delete lineEdits[selSeg]; syncLinePanel(); render();
+  document.getElementById('lpMsg').textContent = 'Ye line default par wapas — Save dabao'; };
+document.getElementById('lpSave').onclick = () => { saveLineEdits();
+  document.getElementById('lpMsg').textContent = '✓ Saved — ye line ki settings save ho gayin'; };
+document.getElementById('lpClose').onclick = () => { selSeg = null;
+  document.getElementById('linePanel').style.display = 'none'; render(); };
 
 /* ---------- init ---------- */
 applySettings();
