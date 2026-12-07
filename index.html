@@ -244,7 +244,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 
 <div id="adminBar">
   <div class="who">Selected: <span id="admWho">—</span></div>
-  <button class="btn btn-out" id="admSet">⚙️ Settings</button>
+  <button class="btn btn-out" id="admSet">↕️ Spacing</button>
   <button class="btn btn-gold" id="admDone">Done</button>
 </div>
 
@@ -344,24 +344,12 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 
 <div class="veil" id="setVeil"><div class="panel">
   <button class="x" data-x="setVeil">✕</button>
-  <h2>⚙️ Admin Settings</h2>
-  <div class="hint">Box size, colours and the home screen — changes apply instantly and stay saved on this device.</div>
-  <div class="fld"><label>BOX WIDTH — <span id="setBoxWV"></span>px</label>
-    <input type="range" id="setBoxW" min="104" max="190" step="2" style="padding:0"></div>
-  <div class="fld"><label>NAME SIZE — <span id="setNmV"></span>px</label>
-    <input type="range" id="setNm" min="14" max="23" step="0.5" style="padding:0"></div>
-  <div class="fld"><label>LINE THICKNESS — <span id="setLineWV"></span>px</label>
-    <input type="range" id="setLineW" min="1.5" max="6" step="0.5" style="padding:0"></div>
+  <h2>↕️ Faasla (Spacing)</h2>
+  <div class="hint">Sirf faasla — naslon ke darmiyan aur boxes ke side ka gap. Changes live lagte hain aur is device par save rehte hain. (Box size/rang har box ke Edit Box se, line ki motai line par tap karke badalti hai.)</div>
   <div class="fld"><label>UPAR-NEECHE FASLA (vertical gap) — <span id="setVGapV"></span>px</label>
     <input type="range" id="setVGap" min="96" max="180" step="2" style="padding:0"></div>
   <div class="fld"><label>SIDE FASLA (horizontal gap) — <span id="setHGapV"></span>px</label>
     <input type="range" id="setHGap" min="6" max="44" step="2" style="padding:0"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-    <div class="fld"><label>BOX COLOUR</label><input type="color" id="setCardBg" style="height:42px;padding:4px"></div>
-    <div class="fld"><label>BOX BORDER</label><input type="color" id="setCardBd" style="height:42px;padding:4px"></div>
-    <div class="fld"><label>ROOT BOX</label><input type="color" id="setRootBg" style="height:42px;padding:4px"></div>
-    <div class="fld"><label>LINE COLOUR</label><input type="color" id="setLine" style="height:42px;padding:4px"></div>
-  </div>
   <button class="btn btn-out" id="setReset" style="width:100%;margin-top:6px">Reset to defaults</button>
   <button class="btn btn-gold" id="setSave" style="width:100%;margin-top:8px;padding:12px;font-size:14px">💾 Save</button>
 </div></div>
@@ -1091,34 +1079,18 @@ document.getElementById('admDone').onclick = () => { admin = false; editMode = f
 
 /* ---------- settings panel ---------- */
 function fillSettings(){
-  document.getElementById('setBoxW').value = SET.boxW;
-  document.getElementById('setBoxWV').textContent = SET.boxW;
-  document.getElementById('setNm').value = SET.nmSize;
-  document.getElementById('setNmV').textContent = SET.nmSize;
-  document.getElementById('setLineW').value = SET.lineW;
   document.getElementById('setVGap').value = SET.vGap;
   document.getElementById('setHGap').value = SET.hGap;
   fillSettingsLabels();
-
-  document.getElementById('setCardBg').value = SET.cardBg;
-  document.getElementById('setCardBd').value = SET.cardBd;
-  document.getElementById('setRootBg').value = SET.rootBg;
-  document.getElementById('setLine').value = SET.line;
-
 }
 document.getElementById('admSet').onclick = () => { fillSettings(); openVeil('setVeil'); };
 function bindSet(id, key, isNum){ document.getElementById(id).addEventListener('input', e => {
   SET[key] = isNum ? parseFloat(e.target.value) : e.target.value;
   fillSettingsLabels(); applySettings(); render(); }); }
-function fillSettingsLabels(){ document.getElementById('setBoxWV').textContent = SET.boxW;
-  document.getElementById('setNmV').textContent = SET.nmSize;
-  document.getElementById('setLineWV').textContent = SET.lineW;
+function fillSettingsLabels(){
   document.getElementById('setVGapV').textContent = SET.vGap;
   document.getElementById('setHGapV').textContent = SET.hGap; }
-bindSet('setBoxW', 'boxW', true); bindSet('setNm', 'nmSize', true);
-bindSet('setLineW', 'lineW', true); bindSet('setVGap', 'vGap', true); bindSet('setHGap', 'hGap', true);
-bindSet('setCardBg', 'cardBg'); bindSet('setCardBd', 'cardBd');
-bindSet('setRootBg', 'rootBg'); bindSet('setLine', 'line');
+bindSet('setVGap', 'vGap', true); bindSet('setHGap', 'hGap', true);
 
 document.getElementById('setReset').onclick = () => { SET = {...SET_DEF};
   fillSettings(); applySettings(); applyNav(curNav); };
