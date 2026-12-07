@@ -304,6 +304,15 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   <div id="relOut"><div id="relText"></div><div id="relChain"></div></div>
 </div></div>
 
+<div class="veil" id="adminVeil"><div class="panel" style="max-width:400px">
+  <button class="x" data-x="adminVeil">✕</button>
+  <h2>&#128272; Admin</h2>
+  <div class="hint">Admin ID likho — editing, settings aur default screen khul jayegi.</div>
+  <div class="fld"><label>ADMIN ID</label><input id="adminIdInp" type="text" placeholder="Enter Admin ID..." autocomplete="off"></div>
+  <button class="btn btn-gold" id="adminGo" style="width:100%;padding:12px;font-size:15px">&#128275; Open Admin</button>
+  <div class="hint" id="adminErr" style="color:#FF8982;margin:9px 0 0;min-height:16px"></div>
+</div></div>
+
 <div class="veil" id="aboutVeil"><div class="panel">
   <button class="x" data-x="aboutVeil">✕</button>
   <h2>&#127795; About — Shajra-e-Nasab</h2>
@@ -893,13 +902,23 @@ document.getElementById('adminBtn').onclick = () => {
   if(admin){ admin = false; selId = null; selSeg = null; document.getElementById('adminBar').style.display = 'none';
     document.getElementById('linePanel').style.display = 'none';
     document.getElementById('defPanel').style.display = 'none'; render(); return; }
-  const id = prompt('Enter Admin ID:');
-  if(id === ADMIN_ID){ admin = true;
+  document.getElementById('adminErr').textContent = '';
+  document.getElementById('adminIdInp').value = '';
+  openVeil('adminVeil');
+  setTimeout(() => document.getElementById('adminIdInp').focus(), 60); };
+function tryAdmin(){
+  const inp = document.getElementById('adminIdInp');
+  if(inp.value.trim() === ADMIN_ID){ admin = true;
+    inp.blur(); closeVeils();
     document.getElementById('adminBar').style.display = 'flex';
     document.getElementById('admWho').textContent = '— tap any name —';
     document.getElementById('admApprove').style.display = 'none';
-    alert('Admin mode ON — tap any name to select it, or open Settings.'); }
-  else if(id !== null) alert('Wrong Admin ID'); };
+  } else {
+    document.getElementById('adminErr').textContent = '❌ Ghalat ID — dobara try karo';
+  }
+}
+document.getElementById('adminGo').onclick = tryAdmin;
+document.getElementById('adminIdInp').addEventListener('keydown', e => { if(e.key === 'Enter') tryAdmin(); });
 function showAdminBar(){ const bar = document.getElementById('adminBar');
   bar.style.display = 'flex';
   document.getElementById('admWho').textContent = selId ? byId.get(selId).n : '—';
