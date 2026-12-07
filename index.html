@@ -311,7 +311,7 @@ function applySettings(){
   s.setProperty('--rootBg', SET.rootBg); s.setProperty('--line', SET.line);
   s.setProperty('--dec-bg', SET.decBg); s.setProperty('--dec-bd', SET.decBd);
   s.setProperty('--lineW', SET.lineW + 'px');
-  CW = SET.boxW; LH = SET.vGap; HGAP = SET.hGap;
+  CW = SET.boxW; LH = SET.vGap; HGAP = SET.hGap; curLH = LH;
   try{ localStorage.setItem(SET_KEY, JSON.stringify(SET)); }catch(e){}
 }
 
@@ -336,6 +336,9 @@ document.getElementById('aboutStats').textContent =
 
 /* ---------- layout ---------- */
 let CW = SET.boxW, HGAP = SET.hGap, LH = SET.vGap;
+/* compression scroll: curLH = naslon ke darmiyan asal faasla (scroll par sikurta hai),
+   LMIN = sab se chhoti line, GLUE = pehli generation main naam ke neeche chipki rehti hai */
+let curLH = LH; const LMIN = 76, GLUE = 34;
 let pos = new Map(), worldW = 0, worldH = 0;
 function layout(){
   pos = new Map(); let x = 0; const rows = [];
@@ -344,7 +347,7 @@ function layout(){
     let cx;
     if(!kids.length){ cx = x + CW/2; x += CW + HGAP; }
     else { const cs = kids.map(k => place(k, depth+1)); cx = (cs[0] + cs[cs.length-1]) / 2; }
-    pos.set(n.id, {x: cx, y: depth * LH + 34});
+    pos.set(n.id, {x: cx, y: depth * curLH + 34});
     return cx;
   }
   function focusHidden(n){ return false; }
@@ -368,7 +371,7 @@ function render(){
     const p = pos.get(n.id); if(!p) return;
     const kids = visibleKids(n).filter(k => pos.has(k.id));
     if(kids.length){
-      const midY = p.y + 64 + (LH - 64) / 2;
+      const midY = p.y + 64 + (curLH - 64) / 2;
       let d = `M ${p.x} ${p.y + 64} L ${p.x} ${midY}`;
       const xs = kids.map(k => pos.get(k.id).x);
       d += ` M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`;
@@ -455,7 +458,7 @@ function drawPinLink(){
   /* bus hamesha FIXED pin aur bachon ke darmiyan — scroll par line pin se alag nahi hoti.
      bachay mask ke peeche chale jayen to line bhi gayab */
   const kidsTop = Math.min(...tops);
-  if(kidsTop < rb + 10){ svg.innerHTML = ''; return; }
+  if(kidsTop < rb + 4){ svg.innerHTML = ''; return; }
   const busY = rb + (kidsTop - rb) / 2;
   const busCx = (Math.min(...xs) + Math.max(...xs)) / 2, mid = (rb + busY) / 2;
   let d = `M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY}`;
@@ -470,20 +473,48 @@ document.getElementById('pinRoot').addEventListener('click', e => {
     expanded.has(r.id) ? expanded.delete(r.id) : expanded.add(r.id); fitVisible(); return; }
   if(admin){ selId = r.id; render(); showAdminBar(); } else showDetail(r.id);
 });
+function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
+  for(const [id, p] of pos){ if(id === rid) continue;
+    D = Math.max(D, Math.round((p.y - 34) / curLH)); } return D; }
+/* COMPRESSION SCROLL (user ki demand): upar scroll karne par pehli generation
+   main naam ke neeche CHIPAK jati hai — gayab nahi hoti. Phir naslon ke darmiyan
+   faasla (line) sikurta hai taake neeche ki naslein upar aa jayen. Line ek had
+   (LMIN) se chhoti nahi hoti, us ke baad scroll ruk jata hai — kuch gayab nahi hota. */
+function scrollBy(dy){
+  if(!pinActive() || !pos || !pos.size){ cam.y += dy; applyCam(); return; }
+  const D = maxDepthVis();
+  const glueY = () => GLUE - (curLH + 34) * cam.k;
+  if(dy < 0){
+    let rem = -dy;
+    const room = cam.y - glueY();
+    const use = Math.min(rem, Math.max(room, 0)); cam.y -= use; rem -= use;
+    if(rem > 0 && D >= 2 && curLH > LMIN){
+      const dL = Math.min(curLH - LMIN, rem / ((D - 1) * cam.k));
+      if(dL > 0){ curLH -= dL; cam.y = glueY(); render(); }
+    }
+  } else if(dy > 0){
+    let rem = dy;
+    if(curLH < LH && D >= 2){
+      const dL = Math.min(LH - curLH, rem / ((D - 1) * cam.k));
+      if(dL > 0){ curLH += dL; cam.y = glueY(); rem -= dL * (D - 1) * cam.k; render(); }
+    }
+    cam.y += rem;
+  }
+  applyCam();
+}
 function clampCam(){
   const rid = viewRoots[0].id; let minTop = 1e9, maxBot = -1e9, x0 = 1e9, x1 = -1e9;
   for(const [id, p] of pos){ if(id === rid) continue;
     minTop = Math.min(minTop, p.y); maxBot = Math.max(maxBot, p.y + 64);
     x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2); }
   if(minTop > 1e8) return;
-  /* view ab main naam ke neeche se shuru hai — saari limits view ke andar ki hain.
-     neeche drag mehdood: pehli generation naam se door nahi jati (line chhoti rehti hai) */
-  const floorY = 48 - minTop * cam.k;
-  if(cam.y > floorY + 60) cam.y = floorY + 60;
-  /* upar scroll: naam view ke upar wale kinare par ruk jate hain (naam ke upar kabhi nahi),
-     lekin aakhri naam bhi poori tarah gayab nahi hota */
-  const upLimit = 30 - maxBot * cam.k;
-  if(cam.y < upLimit) cam.y = upLimit;
+  /* pinned: pehli generation hamesha GLUE..116 ke andar rehti hai —
+     koi naam upar ja kar gayab nahi hota, line hamesha lagi rehti hai */
+  if(pinActive()){
+    const l1 = (curLH + 34) * cam.k + cam.y;
+    if(l1 < GLUE) cam.y += GLUE - l1;
+    if(l1 > 116) cam.y -= l1 - 116;
+  }
   const cxS = (x0 + x1) / 2 * cam.k + cam.x, bw = Math.max((x1 - x0) * cam.k, 60);
   if(cxS < -bw * 0.35) cam.x += (-bw * 0.35 - cxS);
   if(cxS > view.clientWidth + bw * 0.35) cam.x -= (cxS - (view.clientWidth + bw * 0.35));
@@ -516,7 +547,7 @@ view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId);
   if(ptrs.size === 2){ const a = [...ptrs.values()]; pinchD = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); } });
 view.addEventListener('pointermove', e => { if(!ptrs.has(e.pointerId)) return;
   const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  if(ptrs.size === 1){ cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; applyCam(); }
+  if(ptrs.size === 1){ cam.x += e.clientX - prev.x; scrollBy(e.clientY - prev.y); }
   else if(ptrs.size === 2){ const a = [...ptrs.values()];
     const d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y);
     const mx = (a[0].x+a[1].x)/2, my = (a[0].y+a[1].y)/2 - view.getBoundingClientRect().top;
@@ -585,6 +616,7 @@ function openExpand(root){
   return s;
 }
 function fitVisible(){
+  curLH = LH;
   render();
   if(pinActive()){
     /* pinned view: fit the generations BELOW the fixed main name */
@@ -620,7 +652,7 @@ function fitVisible(){
   applyCam(); world.style.transition = 'none';
 }
 function applyNav(n){
-  curNav = n; hideDetail(); closeVeils();
+  curNav = n; curLH = LH; hideDetail(); closeVeils();
   const cards = document.getElementById('homeCards');
   const back = document.getElementById('backChip');
   const fb = document.getElementById('focusBar');
