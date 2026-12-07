@@ -12,7 +12,7 @@
 <style>
 :root{
   --surface:#0B1528; --card:#121B2F; --elev:#1A2540; --gold:#D4AF37; --gold-b:#E9C349;
-  --blue:#1D5CE0; --dec-bg:#2E3036; --dec-bd:#AAABB2; --dec-tx:#E2E2E9;
+  --blue:#1D5CE0; --dec-bg:#B7EBC6; --dec-bd:#4ADE80; --dec-tx:#0C3B21;
   --unv-bd:#FF5451; --unv-tx:#FF8982; --green:#22C55E;
   --cardBg:#121B2F; --cardBd:#D4AF37; --rootBg:#D9A441; --line:#D4AF37; --nmSize:17.5px; --boxW:136px; --lineW:3px;
 }
@@ -64,9 +64,10 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 .node.root{background:var(--rootBg);border-color:#FFE088;box-shadow:0 0 20px rgba(212,175,55,.55)}
 .node.root .nm{color:#231a02;font-weight:700}
 .node.root .sub{color:#5b4708}
-.node.dec{background:var(--dec-bg);border-color:var(--dec-bd)}
+.node.dec{background:var(--dec-bg);border-color:var(--dec-bd);
+  box-shadow:0 0 15px rgba(74,222,128,.38),0 6px 18px rgba(0,0,0,.35)}
 .node.dec .nm{color:var(--dec-tx)}
-.node.dec .sub{color:var(--dec-bd)}
+.node.dec .sub{color:#15803D}
 .node.unv{border-color:var(--unv-bd)}
 .node.unv .nm{color:var(--unv-tx)}
 .node .q{color:var(--unv-bd);font-weight:800;font-family:'Segoe UI',sans-serif;font-size:13px}
@@ -85,8 +86,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 #pinRoot .nm{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:var(--nmSize);
   line-height:1.95;color:#231a02;font-weight:700}
 #pinRoot .sub{font-size:10.5px;color:#5b4708;margin-top:-3px}
-#pinRoot.dec{background:var(--dec-bg);border-color:var(--dec-bd)}
-#pinRoot.dec .nm{color:var(--dec-tx)} #pinRoot.dec .sub{color:var(--dec-bd)}
+#pinRoot.dec{background:var(--dec-bg);border-color:var(--dec-bd);
+  box-shadow:0 0 17px rgba(74,222,128,.42),0 10px 26px rgba(0,0,0,.45)}
+#pinRoot.dec .nm{color:var(--dec-tx)} #pinRoot.dec .sub{color:#15803D}
 #pinRoot.unv{border-color:var(--unv-bd)}
 #pinRoot .q{color:var(--unv-bd);font-weight:800;font-size:13px}
 .blabel small{display:block;color:#c8d6ee;font-size:10px;letter-spacing:.3px;font-weight:600}
@@ -221,7 +223,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 
 <div id="ctl"><button class="btn" id="expAll">Expand All</button><button class="btn" id="colAll">Collapse All</button></div>
 
-<div id="legend"><span><i style="background:#E9C349"></i>Root</span><span><i style="background:#AAABB2"></i>Deceased</span><span><i style="background:#FF5451"></i>Unverified</span></div>
+<div id="legend"><span><i style="background:#E9C349"></i>Root</span><span><i style="background:#4ADE80"></i>Deceased</span><span><i style="background:#FF5451"></i>Unverified</span></div>
 
 <div id="detailPanel"></div>
 
@@ -298,7 +300,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
     <p style="margin-top:10px">How to use: drag to move the tree, pinch or scroll to zoom, tap the small badge under a name to open or close the next generation, and tap any name to see its details.</p>
     <p style="margin-top:10px">Colours:
       <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#E9C349;display:inline-block"></i> Gold card = root of a branch</span>
-      <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#AAABB2;display:inline-block"></i> Grey card = deceased (مرحوم)</span>
+      <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#4ADE80;display:inline-block"></i> Green card = deceased (مرحوم)</span>
       <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#FF5451;display:inline-block"></i> Red border = name not yet verified (?)</span>
     </p>
     <p style="margin-top:10px;color:#9db8d9">If you find any name or link that needs correction, please inform the family admin — corrections can only be made through the Admin login.</p>
@@ -335,10 +337,13 @@ function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ROOTS)); }catc
 /* ---------- admin settings (size, colours, home levels) ---------- */
 const SET_KEY = 'shajraSettingsV1';
 const SET_DEF = {boxW: 136, nmSize: 17.5, cardBg: '#121B2F', cardBd: '#D4AF37',
-  rootBg: '#D9A441', line: '#D4AF37', decBg: '#2E3036', decBd: '#AAABB2', homeLevels: 3,
+  rootBg: '#D9A441', line: '#D4AF37', decBg: '#B7EBC6', decBd: '#4ADE80', homeLevels: 3,
   lineW: 3, vGap: 122, hGap: 16};
 let SET = {...SET_DEF};
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
+/* purana grey مرحوم rang saved ho to naye light-green par le aao */
+if(SET.decBg === '#2E3036') SET.decBg = SET_DEF.decBg;
+if(SET.decBd === '#AAABB2') SET.decBd = SET_DEF.decBd;
 function applySettings(){
   const s = document.documentElement.style;
   s.setProperty('--boxW', SET.boxW + 'px'); s.setProperty('--nmSize', SET.nmSize + 'px');
@@ -644,7 +649,7 @@ function showDetail(id){
     <div class="di">
       ${f ? `والد: <b>${f}</b><br>` : `<b>${n.b || 'Root'}</b><br>`}
       ${n.c.length ? `بچے: <b>${n.c.length}</b>` : 'بچے: <b>—</b>'}
-      ${n.d ? `<br><b style="color:#AAABB2">مرحوم</b>` : ''}
+      ${n.d ? `<br><b style="color:#4ADE80">مرحوم</b>` : ''}
       ${n.u ? `<br><b style="color:#FF8982">یہ نام ابھی تصدیق شدہ نہیں (?)</b>` : ''}
     </div>
     <div class="drow">
