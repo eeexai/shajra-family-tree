@@ -75,9 +75,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   letter-spacing:1.2px;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
 /* ---------- pinned main name (branch / focus views): hamesha ek jagah FIXED ---------- */
 #pinSvg{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:none}
-#topMask{position:fixed;left:0;right:0;top:0;z-index:39;display:none;pointer-events:none;
-  background:url('bg-desktop.webp') center/cover no-repeat;background-attachment:fixed}
-@media (max-aspect-ratio: 1/1){ #topMask{background-image:url('bg-mobile.webp')} }
+#topMask{position:fixed;left:0;right:0;top:0;z-index:39;display:none;pointer-events:none;overflow:hidden}
+#topMaskIn{position:fixed;inset:0;background:url('bg-desktop.webp') center/cover no-repeat}
+@media (max-aspect-ratio: 1/1){ #topMaskIn{background-image:url('bg-mobile.webp')} }
 #pinRoot{position:fixed;left:50%;transform:translateX(-50%);z-index:46;display:none;width:var(--boxW);
   border-radius:14px;border:1.8px solid #FFE088;background:var(--rootBg);text-align:center;
   padding:3px 8px 7px;box-shadow:0 0 22px rgba(212,175,55,.6);cursor:pointer}
@@ -200,7 +200,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 </header>
 
 <button id="backChip">&#8592; Back</button>
-<div id="topMask"></div>
+<div id="topMask"><div id="topMaskIn"></div></div>
 <svg id="pinSvg"></svg>
 <div id="pinRoot"></div>
 <div id="homeCards"></div>
@@ -447,10 +447,13 @@ function drawPinLink(){
   const kids = expanded.has(r.id) ? r.c.filter(k => pos.has(k.id)) : [];
   if(!kids.length){ svg.innerHTML = ''; return; }
   const vw = view.clientWidth, cx = vw / 2, rb = pinBottomPx() + 14;
-  const rp = pos.get(r.id);
-  const busY = (rp.y + 64 + (LH - 64) / 2) * cam.k + cam.y;
   const xs = kids.map(k => pos.get(k.id).x * cam.k + cam.x);
   const tops = kids.map(k => pos.get(k.id).y * cam.k + cam.y);
+  /* bus hamesha FIXED pin aur bachon ke darmiyan — scroll par line pin se alag nahi hoti.
+     bachay mask ke peeche chale jayen to line bhi gayab */
+  const kidsTop = Math.min(...tops);
+  if(kidsTop < rb + 10){ svg.innerHTML = ''; return; }
+  const busY = rb + (kidsTop - rb) / 2;
   const busCx = (Math.min(...xs) + Math.max(...xs)) / 2, mid = (rb + busY) / 2;
   let d = `M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY}`;
   d += ` M ${Math.min(...xs)} ${busY} L ${Math.max(...xs)} ${busY}`;
