@@ -204,6 +204,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 <svg id="pinSvg"></svg>
 <div id="pinRoot"></div>
 <div id="homeCards"></div>
+<div id="dbg" style="position:fixed;right:8px;bottom:8px;z-index:99;background:#000c;color:#0f0;font:11px monospace;padding:4px 7px;border-radius:6px;display:none"></div>
 
 <div id="focusBar"><span style="font-size:12px;color:#9db8d9">FOCUS</span><span class="fn" id="focusName"></span>
   <button class="btn btn-gold" id="exitFocus" style="padding:7px 14px;font-size:12.5px">View Full Tree</button></div>
@@ -415,6 +416,8 @@ function applyCam(){
   if(pinActive()) clampCam();
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
   drawPinLink();
+  if(location.search.includes('debug')){ const d = document.getElementById('dbg'); d.style.display = 'block';
+    d.textContent = `k=${cam.k.toFixed(2)} camY=${cam.y.toFixed(0)} curLH=${(+curLH).toFixed(0)} LH=${LH} D=${pinActive() ? maxDepthVis() : '-'}`; }
 }
 
 /* ---------- pinned main name ---------- */
