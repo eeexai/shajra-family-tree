@@ -135,6 +135,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #adminBar .btn{padding:8px 13px;font-size:12.5px}
 #adminBar .who{width:100%;text-align:center;font-size:12px;color:#c8d6ee}
 #adminBar .who span{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16px;color:#fff}
+#ptr{position:fixed;left:50%;top:8px;transform:translate(-50%,-70px);z-index:96;background:rgba(5,10,20,.95);
+  border:1.5px solid var(--gold);color:var(--gold-b);border-radius:999px;padding:8px 16px;font-size:12.5px;
+  font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.5)}
 #linePanel,#defPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
   width:min(430px,94vw);background:rgba(5,10,20,.97);border:1.6px solid #fff;border-radius:16px;
   padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
@@ -221,6 +224,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 
 <div id="focusBar"><span style="font-size:12px;color:#9db8d9">FOCUS</span><span class="fn" id="focusName"></span>
   <button class="btn btn-gold" id="exitFocus" style="padding:7px 14px;font-size:12.5px">View Full Tree</button></div>
+
+<div id="ptr">⬇ Pull down to refresh</div>
 
 <div id="view"><div id="world"><svg id="links"></svg><div id="nodes"></div></div></div>
 
@@ -478,6 +483,14 @@ function render(){
 
 /* ---------- camera ---------- */
 let cam = {x: 20, y: 90, k: 1}, anim = false;
+/* pull-to-refresh: fitCamY = is view ki home position; pullDist = top par atke hue
+   neeche drag ki miqdar — 110px par release karne se page refresh (home screen) */
+let fitCamY = null, pullDist = 0;
+function ptrUpdate(){ const el = document.getElementById('ptr');
+  if(pullDist <= 0){ el.style.transform = 'translate(-50%,-70px)'; return; }
+  el.textContent = pullDist >= 110 ? '↻ Release to refresh' : '⬇ Pull down to refresh';
+  el.style.transform = `translate(-50%, ${-70 + Math.min(pullDist * 0.6, 80)}px)`; }
+function ptrEnd(){ if(pullDist >= 110){ location.reload(); return; } pullDist = 0; ptrUpdate(); }
 function applyCam(){
   if(pinActive()) clampCam();
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
@@ -619,13 +632,27 @@ view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId);
   if(ptrs.size === 2){ const a = [...ptrs.values()]; pinchD = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); } });
 view.addEventListener('pointermove', e => { if(!ptrs.has(e.pointerId)) return;
   const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  if(ptrs.size === 1){ cam.x += e.clientX - prev.x; scrollBy(e.clientY - prev.y); }
+  if(ptrs.size === 1){ const dy = e.clientY - prev.y;
+    cam.x += e.clientX - prev.x; scrollBy(dy);
+    if(dy > 0){ let atTop;
+      if(pinActive()){ const l1 = (curLH + 34) * cam.k + cam.y; atTop = curLH >= LH && l1 >= 115; }
+      else atTop = fitCamY !== null && cam.y > fitCamY + 2;
+      if(atTop) pullDist += dy;
+      else if(pinActive() || (fitCamY !== null && cam.y <= fitCamY + 2)) pullDist = 0;
+      ptrUpdate();
+    } else if(dy < 0 && pullDist > 0){ pullDist = 0; ptrUpdate(); } }
   else if(ptrs.size === 2){ const a = [...ptrs.values()];
     const d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y);
     const mx = (a[0].x+a[1].x)/2, my = (a[0].y+a[1].y)/2 - view.getBoundingClientRect().top;
     zoomAt(mx, my, d / pinchD); pinchD = d; } });
-function endPtr(e){ ptrs.delete(e.pointerId); }
+function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size === 0) ptrEnd(); }
 view.addEventListener('pointerup', endPtr); view.addEventListener('pointercancel', endPtr);
+/* mobile home cards par bhi pull-to-refresh */
+const hcEl = document.getElementById('homeCards'); let hcY = null;
+hcEl.addEventListener('touchstart', e => { hcY = e.touches[0].clientY; }, {passive: true});
+hcEl.addEventListener('touchmove', e => { if(hcY === null) return;
+  if(hcEl.scrollTop <= 0){ pullDist = Math.max(0, e.touches[0].clientY - hcY); ptrUpdate(); } }, {passive: true});
+hcEl.addEventListener('touchend', () => { hcY = null; ptrEnd(); });
 function zoomAt(mx, my, f){
   /* pinned view me zoom hamesha MAIN NAAM ke neeche wale point se hota hai —
      is liye zoom karne par neeche ke naam upar nahi uthte, sirf neeche ki taraf phailte hain */
@@ -707,7 +734,7 @@ function fitVisible(){
     k = Math.max(k, 0.4);
     world.style.transition = 'transform .45s ease';
     cam = { k, x: (vw - (x1 - x0) * k) / 2 - x0 * k, y: 56 - y0 * k };
-    applyCam(); world.style.transition = 'none';
+    applyCam(); world.style.transition = 'none'; fitCamY = cam.y;
     return;
   }
   /* Fit only the FIRST TWO LEVELS: the main (root) name stays big and fixed
@@ -724,7 +751,7 @@ function fitVisible(){
   k = Math.max(k, 0.4);
   world.style.transition = 'transform .45s ease';
   cam = { k, x: (vw - (x1 - x0) * k) / 2 - x0 * k, y: headerH() + 14 - y0 * k };
-  applyCam(); world.style.transition = 'none';
+  applyCam(); world.style.transition = 'none'; fitCamY = cam.y;
 }
 function applyNav(n){
   curNav = n; curLH = LH; hideDetail(); closeVeils();
@@ -1076,7 +1103,7 @@ function applyDefView(){
   applyNav(d.nav);
   expanded = new Set(d.expanded || []);
   curLH = d.curLH || LH;
-  cam = {...d.cam};
+  cam = {...d.cam}; fitCamY = cam.y;
   history.replaceState({nav: d.nav}, '');
   render(); applyCam(); placeBars();
 }
