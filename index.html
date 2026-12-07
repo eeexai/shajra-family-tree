@@ -170,6 +170,15 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #backChip{position:fixed;left:12px;z-index:44;display:none;background:rgba(10,22,45,.92);
   border:1.5px solid var(--gold);color:var(--gold-b);border-radius:999px;padding:8px 16px;
   font-size:13px;font-weight:700;cursor:pointer}
+@media (min-width:761px){
+  /* laptop home: baray, centered branch cards */
+  #homeCards{padding:30px 20px 44px}
+  #homeCards .ttl .ur{font-size:27px}
+  #homeCards .ttl .en{font-size:13px}
+  #homeCards .bcard{max-width:880px;margin-left:auto;margin-right:auto;padding:24px 28px 18px;margin-top:18px;border-radius:20px}
+  #homeCards .bcard .bn{font-size:33px}
+  #homeCards .bcard .bi{font-size:13.5px}
+}
 #defSideBtn{position:fixed;right:0;top:42%;z-index:66;display:none;background:rgba(10,22,45,.94);
   color:var(--gold-b);border:1.5px solid var(--gold);border-right:none;border-radius:12px 0 0 12px;
   padding:12px 8px;font-size:12px;font-weight:700;cursor:pointer;writing-mode:vertical-rl;
@@ -589,7 +598,7 @@ function ptrEnd(){ if(pullDist >= 110){
     JSON.stringify({nav: curNav, expanded: [...expanded], cam, curLH})); }catch(e){}
   location.reload(); return; } pullDist = 0; ptrUpdate(); }
 function applyCam(){
-  if(pinActive()) clampCam();
+  if(pinActive() || curNav.view === 'full') clampCam();
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
   drawPinLink();
   if(location.search.includes('debug')){ const d = document.getElementById('dbg'); d.style.display = 'block';
@@ -667,30 +676,37 @@ function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
    faasla (line) sikurta hai taake neeche ki naslein upar aa jayen. Line ek had
    (LMIN) se chhoti nahi hoti, us ke baad scroll ruk jata hai — kuch gayab nahi hota. */
 function scrollBy(dy){
-  if(!pinActive() || !pos || !pos.size){ cam.y += dy; applyCam(); return; }
+  const fullMode = curNav.view === 'full' && pos && pos.size;
+  if((!pinActive() && !fullMode) || !pos || !pos.size){ cam.y += dy; applyCam(); return; }
   const D = maxDepthVis();
-  const glueY = () => GLUE - (curLH + 34) * cam.k;
+  /* pin mode: level-1 row glue hoti hai; full mode: roots wali row (depth 0) —
+     dono me linein/naam pehli row ke upar nahi jate, faasla sikurta hai */
+  const glueTarget = pinActive() ? GLUE : headerH() + 8;
+  const rowY = pinActive() ? (curLH + 34) : 34;
+  const iv = Math.max(pinActive() ? (D - 1) : D, 1);
+  const glueY = () => glueTarget - rowY * cam.k;
   if(dy < 0){
     let rem = -dy;
     const room = cam.y - glueY();
     const use = Math.min(rem, Math.max(room, 0)); cam.y -= use; rem -= use;
     if(rem > 0 && D >= 2 && curLH > LMIN){
-      const dL = Math.min(curLH - LMIN, rem / ((D - 1) * cam.k));
+      const dL = Math.min(curLH - LMIN, rem / (iv * cam.k));
       if(dL > 0){ curLH -= dL; cam.y = glueY(); render(); }
     }
   } else if(dy > 0){
     let rem = dy;
     if(curLH < LH && D >= 2){
-      const dL = Math.min(LH - curLH, rem / ((D - 1) * cam.k));
-      if(dL > 0){ curLH += dL; cam.y = glueY(); rem -= dL * (D - 1) * cam.k; render(); }
+      const dL = Math.min(LH - curLH, rem / (iv * cam.k));
+      if(dL > 0){ curLH += dL; cam.y = glueY(); rem -= dL * iv * cam.k; render(); }
     }
     cam.y += rem;
   }
   applyCam();
 }
 function clampCam(){
-  const rid = viewRoots[0].id; let minTop = 1e9, maxBot = -1e9, x0 = 1e9, x1 = -1e9;
-  for(const [id, p] of pos){ if(id === rid) continue;
+  const fullMode = curNav.view === 'full';
+  const rid = pinActive() ? viewRoots[0].id : null; let minTop = 1e9, maxBot = -1e9, x0 = 1e9, x1 = -1e9;
+  for(const [id, p] of pos){ if(rid && id === rid) continue;
     minTop = Math.min(minTop, p.y); maxBot = Math.max(maxBot, p.y + 64);
     x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2); }
   if(minTop > 1e8) return;
@@ -700,6 +716,13 @@ function clampCam(){
     const l1 = (curLH + 34) * cam.k + cam.y;
     if(l1 < GLUE) cam.y += GLUE - l1;
     if(l1 > 116) cam.y -= l1 - 116;
+  }
+  /* full view: roots wali row header ke neeche wali hadd se upar nahi jati */
+  else if(fullMode){
+    const gt = headerH() + 8;
+    const rt = 34 * cam.k + cam.y;
+    if(rt < gt) cam.y += gt - rt;
+    if(rt > gt + 82) cam.y -= rt - (gt + 82);
   }
   const cxS = (x0 + x1) / 2 * cam.k + cam.x, bw = Math.max((x1 - x0) * cam.k, 60);
   if(cxS < -bw * 0.35) cam.x += (-bw * 0.35 - cxS);
@@ -864,7 +887,8 @@ function applyNav(n){
   const back = document.getElementById('backChip');
   const fb = document.getElementById('focusBar');
   fb.style.display = 'none';
-  if(n.view === 'home' && isMobile()){
+  if(n.view === 'home'){
+    /* home = branch cards — mobile ki tarah laptop par bhi pehle cards ayenge */
     focusId = null; viewRoots = ROOTS; showPin();
     cards.style.display = 'block'; cards.style.top = headerH() + 'px';
     view.style.display = 'none'; back.style.display = 'none';
