@@ -543,7 +543,12 @@ function ptrUpdate(){ const el = document.getElementById('ptr');
   if(pullDist <= 0){ el.style.transform = 'translate(-50%,-70px)'; return; }
   el.textContent = pullDist >= 110 ? '↻ Release to refresh' : '⬇ Pull down to refresh';
   el.style.transform = `translate(-50%, ${-70 + Math.min(pullDist * 0.6, 80)}px)`; }
-function ptrEnd(){ if(pullDist >= 110){ location.reload(); return; } pullDist = 0; ptrUpdate(); }
+function ptrEnd(){ if(pullDist >= 110){
+  /* refresh se pehle MAUJOODA screen save kar lo — reload ke baad bilkul wahi
+     screen, wahi zoom/scroll wapas aye (home par ho to home hi rahe) */
+  try{ sessionStorage.setItem('shajraPtrState',
+    JSON.stringify({nav: curNav, expanded: [...expanded], cam, curLH})); }catch(e){}
+  location.reload(); return; } pullDist = 0; ptrUpdate(); }
 function applyCam(){
   if(pinActive()) clampCam();
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
@@ -1263,16 +1268,21 @@ document.getElementById('defReset').onclick = () => {
 document.getElementById('defClose').onclick = () => {
   document.getElementById('defPanel').style.display = 'none';
   if(admin) showAdminBar(); };
-function applyDefView(){
-  const d = loadDefViews()[defKey()];
-  if(!d || !d.nav) return;
-  if(d.nav.view === 'home' && isMobile()) return;   /* mobile home = cards, camera nahi hoti */
+function applyViewState(d){
+  if(!d || !d.nav || !d.cam) return false;
   applyNav(d.nav);
   expanded = new Set(d.expanded || []);
   curLH = d.curLH || LH;
   cam = {...d.cam}; fitCamY = cam.y;
   history.replaceState({nav: d.nav}, '');
   render(); applyCam(); placeBars();
+  return true;
+}
+function applyDefView(){
+  const d = loadDefViews()[defKey()];
+  if(!d || !d.nav) return;
+  if(d.nav.view === 'home' && isMobile()) return;   /* mobile home = cards, camera nahi hoti */
+  applyViewState(d);
 }
 
 /* ---------- init ---------- */
@@ -1288,7 +1298,12 @@ window.addEventListener('resize', () => { placeBars();
 buildHome();
 history.replaceState({nav: {view: 'home'}}, '');
 placeBars(); applyNav({view: 'home'});
-applyDefView();
+/* pull-to-refresh ki saved screen sab se pehle — warna admin ki default screen */
+let ptrRestored = false;
+try{ const ps = sessionStorage.getItem('shajraPtrState');
+  if(ps){ sessionStorage.removeItem('shajraPtrState');
+    ptrRestored = applyViewState(JSON.parse(ps)); } }catch(e){}
+if(!ptrRestored) applyDefView();
 </script>
 </body>
 </html>
