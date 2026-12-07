@@ -12,7 +12,7 @@
 <style>
 :root{
   --surface:#0B1528; --card:#121B2F; --elev:#1A2540; --gold:#D4AF37; --gold-b:#E9C349;
-  --blue:#1D5CE0; --dec-bg:#B7EBC6; --dec-bd:#4ADE80; --dec-tx:#0C3B21;
+  --blue:#1D5CE0;
   --unv-bd:#FF5451; --unv-tx:#FF8982; --green:#22C55E;
   --cardBg:#121B2F; --cardBd:#D4AF37; --rootBg:#D9A441; --line:#D4AF37; --nmSize:17.5px; --boxW:136px; --lineW:3px;
 }
@@ -65,10 +65,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 .node.root{background:var(--rootBg);border-color:#FFE088;box-shadow:0 0 20px rgba(212,175,55,.55)}
 .node.root .nm{color:#231a02;font-weight:700}
 .node.root .sub{color:#5b4708}
-.node.dec{background:var(--dec-bg);border-color:var(--dec-bd);
-  box-shadow:0 0 15px rgba(74,222,128,.38),0 6px 18px rgba(0,0,0,.35)}
-.node.dec .nm{color:var(--dec-tx)}
-.node.dec .sub{color:#15803D}
+/* مرحوم: box ka rang bilkul normal jaisa — sirf naam ke neeche مرحوم likha aata hai */
 .node.unv{border-color:var(--unv-bd)}
 .node.unv .nm{color:var(--unv-tx)}
 .node .q{color:var(--unv-bd);font-weight:800;font-family:'Segoe UI',sans-serif;font-size:13px}
@@ -88,9 +85,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   line-height:1.95;color:#231a02;font-weight:700}
 #pinRoot .sub{font-size:10.5px;color:#5b4708;margin-top:-3px}
 #pinRoot:has(.sub){padding-bottom:21px}
-#pinRoot.dec{background:var(--dec-bg);border-color:var(--dec-bd);
-  box-shadow:0 0 17px rgba(74,222,128,.42),0 10px 26px rgba(0,0,0,.45)}
-#pinRoot.dec .nm{color:var(--dec-tx)} #pinRoot.dec .sub{color:#15803D}
+/* pinned مرحوم: gold box waisa hi — sirf مرحوم likha aata hai */
 #pinRoot.unv{border-color:var(--unv-bd)}
 #pinRoot .q{color:var(--unv-bd);font-weight:800;font-size:13px}
 .blabel small{display:block;color:#c8d6ee;font-size:10px;letter-spacing:.3px;font-weight:600}
@@ -225,7 +220,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 
 <div id="ctl"><button class="btn" id="expAll">Expand All</button><button class="btn" id="colAll">Collapse All</button></div>
 
-<div id="legend"><span><i style="background:#E9C349"></i>Root</span><span><i style="background:#4ADE80"></i>Deceased</span><span><i style="background:#FF5451"></i>Unverified</span></div>
+<div id="legend"><span><i style="background:#E9C349"></i>Root</span><span>مرحوم = Deceased</span><span><i style="background:#FF5451"></i>Unverified</span></div>
 
 <div id="detailPanel"></div>
 
@@ -274,8 +269,6 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
     <div class="fld"><label>BOX BORDER</label><input type="color" id="setCardBd" style="height:42px;padding:4px"></div>
     <div class="fld"><label>ROOT BOX</label><input type="color" id="setRootBg" style="height:42px;padding:4px"></div>
     <div class="fld"><label>LINE COLOUR</label><input type="color" id="setLine" style="height:42px;padding:4px"></div>
-    <div class="fld"><label>مرحوم BOX</label><input type="color" id="setDecBg" style="height:42px;padding:4px"></div>
-    <div class="fld"><label>مرحوم BORDER</label><input type="color" id="setDecBd" style="height:42px;padding:4px"></div>
   </div>
   <button class="btn btn-out" id="setReset" style="width:100%;margin-top:6px">Reset to defaults</button>
   <button class="btn btn-gold" id="setSave" style="width:100%;margin-top:8px;padding:12px;font-size:14px">💾 Save</button>
@@ -302,7 +295,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
     <p style="margin-top:10px">How to use: drag to move the tree, pinch or scroll to zoom, tap the small badge under a name to open or close the next generation, and tap any name to see its details.</p>
     <p style="margin-top:10px">Colours:
       <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#E9C349;display:inline-block"></i> Gold card = root of a branch</span>
-      <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#4ADE80;display:inline-block"></i> Green card = deceased (مرحوم)</span>
+      <span class="lchip">Naam ke neeche <b>مرحوم</b> likha ho = deceased</span>
       <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#FF5451;display:inline-block"></i> Red border = name not yet verified (?)</span>
     </p>
     <p style="margin-top:10px;color:#9db8d9">If you find any name or link that needs correction, please inform the family admin — corrections can only be made through the Admin login.</p>
@@ -339,19 +332,16 @@ function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ROOTS)); }catc
 /* ---------- admin settings (size, colours, home levels) ---------- */
 const SET_KEY = 'shajraSettingsV1';
 const SET_DEF = {boxW: 136, nmSize: 17.5, cardBg: '#121B2F', cardBd: '#D4AF37',
-  rootBg: '#D9A441', line: '#D4AF37', decBg: '#B7EBC6', decBd: '#4ADE80', homeLevels: 3,
+  rootBg: '#D9A441', line: '#D4AF37', homeLevels: 3,
   lineW: 3, vGap: 122, hGap: 16};
 let SET = {...SET_DEF};
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
-/* purana grey مرحوم rang saved ho to naye light-green par le aao */
-if(SET.decBg === '#2E3036') SET.decBg = SET_DEF.decBg;
-if(SET.decBd === '#AAABB2') SET.decBd = SET_DEF.decBd;
+delete SET.decBg; delete SET.decBd;   /* مرحوم ka koi alag rang nahi raha */
 function applySettings(){
   const s = document.documentElement.style;
   s.setProperty('--boxW', SET.boxW + 'px'); s.setProperty('--nmSize', SET.nmSize + 'px');
   s.setProperty('--cardBg', SET.cardBg); s.setProperty('--cardBd', SET.cardBd);
   s.setProperty('--rootBg', SET.rootBg); s.setProperty('--line', SET.line);
-  s.setProperty('--dec-bg', SET.decBg); s.setProperty('--dec-bd', SET.decBd);
   s.setProperty('--lineW', SET.lineW + 'px');
   CW = SET.boxW; LH = SET.vGap; HGAP = SET.hGap; curLH = LH;
   try{ localStorage.setItem(SET_KEY, JSON.stringify(SET)); }catch(e){}
@@ -651,7 +641,7 @@ function showDetail(id){
     <div class="di">
       ${f ? `والد: <b>${f}</b><br>` : `<b>${n.b || 'Root'}</b><br>`}
       ${n.c.length ? `بچے: <b>${n.c.length}</b>` : 'بچے: <b>—</b>'}
-      ${n.d ? `<br><b style="color:#4ADE80">مرحوم</b>` : ''}
+      ${n.d ? `<br><b>مرحوم</b>` : ''}
       ${n.u ? `<br><b style="color:#FF8982">یہ نام ابھی تصدیق شدہ نہیں (?)</b>` : ''}
     </div>
     <div class="drow">
@@ -919,8 +909,7 @@ function fillSettings(){
   document.getElementById('setCardBd').value = SET.cardBd;
   document.getElementById('setRootBg').value = SET.rootBg;
   document.getElementById('setLine').value = SET.line;
-  document.getElementById('setDecBg').value = SET.decBg;
-  document.getElementById('setDecBd').value = SET.decBd;
+
 }
 document.getElementById('admSet').onclick = () => { fillSettings(); openVeil('setVeil'); };
 function bindSet(id, key, isNum){ document.getElementById(id).addEventListener('input', e => {
@@ -935,7 +924,7 @@ bindSet('setBoxW', 'boxW', true); bindSet('setNm', 'nmSize', true);
 bindSet('setLineW', 'lineW', true); bindSet('setVGap', 'vGap', true); bindSet('setHGap', 'hGap', true);
 bindSet('setCardBg', 'cardBg'); bindSet('setCardBd', 'cardBd');
 bindSet('setRootBg', 'rootBg'); bindSet('setLine', 'line');
-bindSet('setDecBg', 'decBg'); bindSet('setDecBd', 'decBd');
+
 document.getElementById('setReset').onclick = () => { SET = {...SET_DEF};
   fillSettings(); applySettings(); applyNav(curNav); };
 document.getElementById('setSave').onclick = (e) => { applySettings(); saveLineEdits();
