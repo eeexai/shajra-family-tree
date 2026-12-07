@@ -84,7 +84,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #pinRoot{position:fixed;left:50%;transform:translateX(-50%);z-index:46;display:none;width:var(--boxW);
   border-radius:14px;border:1.8px solid #FFE088;background:var(--rootBg);text-align:center;
   padding:3px 8px 7px;box-shadow:0 0 22px rgba(212,175,55,.6);cursor:pointer}
-#pinRoot .upchip{position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:5;
+#pinRoot .upchip{position:absolute;top:-42px;left:50%;transform:translateX(-50%);z-index:5;
   background:var(--gold);color:#0B1528;border-radius:999px;padding:0 13px 3px;white-space:nowrap;
   font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:14.5px;line-height:1.9;
   box-shadow:0 5px 14px rgba(0,0,0,.55);cursor:pointer}
@@ -242,8 +242,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 <div id="homeCards"></div>
 <div id="dbg" style="position:fixed;right:8px;bottom:8px;z-index:99;background:#000c;color:#0f0;font:11px monospace;padding:4px 7px;border-radius:6px;display:none"></div>
 
-<div id="focusBar"><span style="font-size:12px;color:#9db8d9">FOCUS</span><span class="fn" id="focusName"></span>
-  <button class="btn btn-gold" id="exitFocus" style="padding:7px 14px;font-size:12.5px">View Full Tree</button></div>
+<div id="focusBar" style="display:none"><span style="font-size:12px;color:#9db8d9">FOCUS</span><span class="fn" id="focusName"></span></div>
 
 <div id="ptr">⬇ Pull down to refresh</div>
 
@@ -615,7 +614,7 @@ function pinActive(){ /* full view me bhi — jab sirf EK root ho (naya tree),
   return viewRoots.length === 1 && (curNav.view === 'branch' || curNav.view === 'focus' || curNav.view === 'full'); }
 function pinTopPx(){ let t = headerH() + 10;
   if(isMobile() && curNav.view !== 'home') t += 46;            /* back chip row */
-  if(curNav.view === 'focus') t += isMobile() ? 52 : 54;       /* focus pill row */
+  if(curNav.view === 'focus' && !isMobile()) t += 34;          /* ▲ teer ki jagah (desktop) */
   return t; }
 function pinBottomPx(){ const el = document.getElementById('pinRoot');
   return pinTopPx() + (el.offsetHeight || 64); }
@@ -971,13 +970,14 @@ function applyNav(n){
     focusId = n.id; const node = byId.get(n.id); viewRoots = [node];
     expanded = expand2(node); markTabs(null);
     document.getElementById('focusName').textContent = node.n;
-    fb.style.display = 'flex'; fb.style.top = (headerH() + (isMobile() ? 54 : 10)) + 'px';
+    fb.style.display = 'none';
     showPin(); fitVisible();
   }
 }
 function goNav(n){ history.pushState({nav: n}, ''); applyNav(n); }
 function focusOn(id){ goNav({view: 'focus', id}); }
-document.getElementById('exitFocus').onclick = () => history.back();
+/* View Full Tree button user ne remove karwaya (2026-12-07) — focus bar ab
+   hamesha hidden rehta hai; peeche jaane ke liye ▲ teer + Back kaam karte hain */
 document.getElementById('backChip').onclick = () => history.back();
 /* ---------- keyboard guard: pehla Back = sirf keyboard band, doosra Back = peeche ---------- */
 let kbGuard = false, kbConsuming = false;
