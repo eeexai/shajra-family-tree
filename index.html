@@ -610,7 +610,9 @@ function applyCam(){
 }
 
 /* ---------- pinned main name ---------- */
-function pinActive(){ return (curNav.view === 'branch' || curNav.view === 'focus') && viewRoots.length === 1; }
+function pinActive(){ /* full view me bhi — jab sirf EK root ho (naya tree),
+   main naam wahan bhi bilkul STUCK rahega, idhar udhar nahi hilega */
+  return viewRoots.length === 1 && (curNav.view === 'branch' || curNav.view === 'focus' || curNav.view === 'full'); }
 function pinTopPx(){ let t = headerH() + 10;
   if(isMobile() && curNav.view !== 'home') t += 46;            /* back chip row */
   if(curNav.view === 'focus') t += isMobile() ? 52 : 54;       /* focus pill row */
@@ -688,7 +690,7 @@ function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
    main naam ke neeche CHIPAK jati hai — gayab nahi hoti. Phir naslon ke darmiyan
    faasla (line) sikurta hai taake neeche ki naslein upar aa jayen. Line ek had
    (LMIN) se chhoti nahi hoti, us ke baad scroll ruk jata hai — kuch gayab nahi hota. */
-let overUp = 0;
+let overUp = 0, advLock = false;
 function tryAdvance(){
   if(!pinActive() || !pos) return;
   const r = viewRoots[0]; if(!r) return;
@@ -698,7 +700,7 @@ function tryAdvance(){
   let bestK = null, bestD = 1e9;
   for(const k of kids){ const sx = pos.get(k.id).x * cam.k + cam.x;
     const d = Math.abs(sx - cx); if(d < bestD){ bestD = d; bestK = k; } }
-  if(bestK) goNav({view: 'focus', id: bestK.id});
+  if(bestK){ advLock = true; goNav({view: 'focus', id: bestK.id}); }
 }
 function scrollBy(dy){
   const fullMode = curNav.view === 'full' && pos && pos.size;
@@ -724,7 +726,7 @@ function scrollBy(dy){
        naam hide. Wapas ke liye stuck naam ke upar ▲ walid wala teer hai. */
     if(pinActive()){
       const moved = use > 0 || curLH < lh0;
-      if(!moved && rem > 0){
+      if(!moved && rem > 0 && !advLock){
         overUp += rem;
         if(overUp > 90){ overUp = 0; tryAdvance(); }
       } else if(moved) overUp = 0;
@@ -806,7 +808,7 @@ view.addEventListener('pointermove', e => { if(!ptrs.has(e.pointerId)) return;
     const d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y);
     const mx = (a[0].x+a[1].x)/2, my = (a[0].y+a[1].y)/2 - view.getBoundingClientRect().top;
     zoomAt(mx, my, d / pinchD); pinchD = d; } });
-function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size === 0) ptrEnd(); }
+function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size === 0){ advLock = false; overUp = 0; ptrEnd(); } }
 view.addEventListener('pointerup', endPtr); view.addEventListener('pointercancel', endPtr);
 /* mobile home cards par bhi pull-to-refresh */
 const hcEl = document.getElementById('homeCards'); let hcY = null;
@@ -946,7 +948,9 @@ function applyNav(n){
   if(n.view === 'home'){
     focusId = null; viewRoots = ROOTS; defaultExpand(); markTabs(null); showPin(); fitVisible();
   } else if(n.view === 'full'){
-    focusId = null; viewRoots = ROOTS; defaultExpand(); markTabs(null); showPin(); fitVisible();
+    focusId = null; viewRoots = ROOTS;
+    if(ROOTS.length === 1) expanded = expand2(ROOTS[0]); else defaultExpand();
+    markTabs(null); showPin(); fitVisible();
   } else if(n.view === 'branch'){
     focusId = null; const r = byId.get(n.rootId); viewRoots = [r];
     expanded = expand2(r); markTabs(n.rootId); showPin(); fitVisible();
