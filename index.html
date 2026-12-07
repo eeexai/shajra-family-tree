@@ -104,9 +104,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #ctl{position:fixed;left:12px;bottom:14px;z-index:44;display:flex;gap:7px}
 #ctl .btn{padding:7px 13px;font-size:12px;background:rgba(10,20,40,.9);color:var(--gold-b);border:1.4px solid rgba(212,175,55,.7)}
 #fullBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:44;display:none}
-#mbsPill{position:fixed;right:12px;bottom:12px;z-index:44;background:rgba(7,14,28,.88);
+#mbsPill{position:fixed;right:12px;bottom:12px;z-index:44;background:rgba(7,14,28,.55);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border:1px solid var(--gold);color:#F3D27A;border-radius:999px;padding:8px 15px;
-  font-size:13px;font-family:'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  font-size:13px;font-family:'Segoe UI',sans-serif;cursor:pointer;
+  animation:mbsGlow 2.6s ease-in-out infinite}
+@keyframes mbsGlow{0%,100%{box-shadow:0 0 10px rgba(233,195,73,.35),0 6px 18px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 24px rgba(233,195,73,.8),0 6px 18px rgba(0,0,0,.5)}}
 #mbsPill b{color:#FFE088}
 #legend{position:fixed;right:12px;bottom:56px;z-index:43;background:rgba(7,14,28,.8);border:1px solid rgba(255,255,255,.16);
   border-radius:999px;padding:5px 13px;font-size:11px;color:#dbe4f5;display:flex;gap:12px}
