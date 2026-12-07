@@ -61,6 +61,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;user-select:none}
 .node .nm{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:var(--nmSize);line-height:1.95;color:#fff}
 .node .sub{font-size:10.5px;color:#9db8d9;margin-top:-3px}
+.node:has(.sub){padding-bottom:21px}
 .node.root{background:var(--rootBg);border-color:#FFE088;box-shadow:0 0 20px rgba(212,175,55,.55)}
 .node.root .nm{color:#231a02;font-weight:700}
 .node.root .sub{color:#5b4708}
@@ -86,6 +87,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 #pinRoot .nm{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:var(--nmSize);
   line-height:1.95;color:#231a02;font-weight:700}
 #pinRoot .sub{font-size:10.5px;color:#5b4708;margin-top:-3px}
+#pinRoot:has(.sub){padding-bottom:21px}
 #pinRoot.dec{background:var(--dec-bg);border-color:var(--dec-bd);
   box-shadow:0 0 17px rgba(74,222,128,.42),0 10px 26px rgba(0,0,0,.45)}
 #pinRoot.dec .nm{color:var(--dec-tx)} #pinRoot.dec .sub{color:#15803D}
