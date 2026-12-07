@@ -481,11 +481,14 @@ defaultExpand();
 function stats(){ let total=0, maxd=0;
   (function walk(ns,d){ for(const n of ns){ if(!n.grp) total++; maxd=Math.max(maxd,d); walk(n.c,d+1); } })(ROOTS,1);
   return {total, branches: ROOTS.length, gens: maxd}; }
-const ST = stats();
-document.getElementById('stats').innerHTML =
-  `<b>${ST.total}</b> Members &nbsp;·&nbsp; <b>${ST.branches}</b> Branches &nbsp;·&nbsp; <b>${ST.gens}</b> Generations`;
-document.getElementById('aboutStats').textContent =
-  `The tree currently holds ${ST.total} members across ${ST.branches} branches and ${ST.gens} generations.`;
+/* stats har render par fresh — member add/remove hote hi header + About
+   ke numbers khud-ba-khud update (koi manual kaam nahi) */
+function fillStats(){ const ST = stats();
+  document.getElementById('stats').innerHTML =
+    `<b>${ST.total}</b> Members &nbsp;·&nbsp; <b>${ST.branches}</b> Branches &nbsp;·&nbsp; <b>${ST.gens}</b> Generations`;
+  document.getElementById('aboutStats').textContent =
+    `The tree currently holds ${ST.total} members across ${ST.branches} branches and ${ST.gens} generations.`; }
+fillStats();
 
 /* ---------- layout ---------- */
 let CW = SET.boxW, HGAP = SET.hGap, LH = SET.vGap;
@@ -567,6 +570,7 @@ function render(){
     else build(r, true); }
   nodesEl.innerHTML = html;
   showPin();
+  fillStats();
 }
 
 /* ---------- camera ---------- */
