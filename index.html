@@ -104,7 +104,11 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #ctl{position:fixed;left:12px;bottom:14px;z-index:44;display:flex;gap:7px}
 #ctl .btn{padding:7px 13px;font-size:12px;background:rgba(10,20,40,.9);color:var(--gold-b);border:1.4px solid rgba(212,175,55,.7)}
 #fullBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:44;display:none}
-#legend{position:fixed;right:12px;bottom:12px;z-index:43;background:rgba(7,14,28,.8);border:1px solid rgba(255,255,255,.16);
+#mbsPill{position:fixed;right:12px;bottom:12px;z-index:44;background:rgba(7,14,28,.88);
+  border:1px solid var(--gold);color:#F3D27A;border-radius:999px;padding:8px 15px;
+  font-size:13px;font-family:'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#mbsPill b{color:#FFE088}
+#legend{position:fixed;right:12px;bottom:56px;z-index:43;background:rgba(7,14,28,.8);border:1px solid rgba(255,255,255,.16);
   border-radius:999px;padding:5px 13px;font-size:11px;color:#dbe4f5;display:flex;gap:12px}
 #legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 /* ---------- modals ---------- */
@@ -405,12 +409,24 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   <div class="hint" id="adminErr" style="color:#FF8982;margin:9px 0 0;min-height:16px"></div>
 </div></div>
 
+<div id="mbsPill">🌳 Crafted by <b>MBS</b></div>
+
+<div class="veil" id="mbsVeil"><div class="panel">
+  <button class="x" data-x="mbsVeil">✕</button>
+  <h2>🌳 اس شجرے کے بارے میں</h2>
+  <div class="aboutTx">
+    <p class="ur" style="margin:8px 0">یہ شجرہ ہمارے خاندان کا ہے۔ یہ ایک پرانے ہاتھ سے لکھے ہوئے نوٹ میں تھا — کاغذ وقت کے ساتھ خراب یا گم ہو سکتا تھا، اس لیے میں نے اسے ڈیجیٹل صورت دے دی، تاکہ یہ محفوظ رہے اور آنے والی نسلیں اپنے بڑوں کو جان سکیں۔</p>
+    <p class="ur" style="margin:8px 0">کسی نام میں غلطی ہو یا کوئی نام رہ گیا ہو تو بتا دیں، درستگی کر دی جائے گی۔</p>
+    <p style="margin-top:10px;color:#9db8d9">Crafted by MBS</p>
+  </div>
+</div></div>
+
 <div class="veil" id="aboutVeil"><div class="panel">
   <button class="x" data-x="aboutVeil">✕</button>
   <h2>&#127795; About — Shajra-e-Nasab</h2>
   <div class="aboutTx">
-    <p>This is the digital family tree (Shajra-e-Nasab) of our family, carefully preserved from the original handwritten family record so that every generation can see, explore and stay connected with its roots.</p>
-    <p class="ur" style="margin:8px 0">یہ ہمارے خاندان کا شجرۂ نسب ہے، جو پرانے دستی ریکارڈ سے محفوظ کر کے ڈیجیٹل شکل دی گئی ہے۔</p>
+    <p>This family tree was preserved from an old handwritten note and given a digital form, so it stays safe for the coming generations.</p>
+    <p class="ur" style="margin:8px 0">یہ شجرہ ہمارے خاندان کا ہے۔ یہ ایک پرانے ہاتھ سے لکھے ہوئے نوٹ میں تھا — کاغذ وقت کے ساتھ خراب یا گم ہو سکتا تھا، اس لیے میں نے اسے ڈیجیٹل صورت دے دی، تاکہ یہ محفوظ رہے اور آنے والی نسلیں اپنے بڑوں کو جان سکیں۔</p>
     <p id="aboutStats"></p>
     <p style="margin-top:10px">How to use: drag to move the tree, pinch or scroll to zoom, tap the small badge under a name to open or close the next generation, and tap any name to see its details.</p>
     <p style="margin-top:10px">Colours:
@@ -1120,6 +1136,7 @@ function closeVeils(){ document.querySelectorAll('.veil').forEach(v => v.style.d
 function openVeil(id){ document.getElementById(id).style.display = 'flex';
   history.pushState({modal: id}, ''); }
 document.getElementById('aboutBtn').onclick = () => openVeil('aboutVeil');
+document.getElementById('mbsPill').onclick = () => openVeil('mbsVeil');
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => history.back());
 document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e => {
   if(e.target === v) history.back(); }));
