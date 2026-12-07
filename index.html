@@ -78,9 +78,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   letter-spacing:1.2px;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
 /* ---------- pinned main name (branch / focus views): hamesha ek jagah FIXED ---------- */
 #pinSvg{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:none}
-#topMask{position:fixed;left:0;right:0;top:0;z-index:39;display:none;pointer-events:none;overflow:hidden}
-#topMaskIn{position:fixed;inset:0;background:url('bg-desktop.webp') center/cover no-repeat}
-@media (max-aspect-ratio: 1/1){ #topMaskIn{background-image:url('bg-mobile.webp')} }
+
 #pinRoot{position:fixed;left:50%;transform:translateX(-50%);z-index:46;display:none;width:var(--boxW);
   border-radius:14px;border:1.8px solid #FFE088;background:var(--rootBg);text-align:center;
   padding:3px 8px 7px;box-shadow:0 0 22px rgba(212,175,55,.6);cursor:pointer}
@@ -203,7 +201,6 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 </header>
 
 <button id="backChip">&#8592; Back</button>
-<div id="topMask"><div id="topMaskIn"></div></div>
 <svg id="pinSvg"></svg>
 <div id="pinRoot"></div>
 <div id="homeCards"></div>
@@ -427,9 +424,8 @@ function pinBottomPx(){ const el = document.getElementById('pinRoot');
   return pinTopPx() + (el.offsetHeight || 64); }
 function showPin(){
   const el = document.getElementById('pinRoot');
-  const mask = document.getElementById('topMask');
   if(!pinActive()){ el.style.display = 'none'; document.getElementById('pinSvg').style.display = 'none';
-    mask.style.display = 'none'; return; }
+    view.style.top = '0px'; document.getElementById('pinSvg').style.top = '0px'; return; }
   const r = viewRoots[0];
   el.className = (r.d ? 'dec ' : '') + (r.u ? 'unv' : '');
   const q = r.u ? ' <span class="q">(?)</span>' : '';
@@ -439,7 +435,11 @@ function showPin(){
   const badge = r.c.length ? `<div class="badge" data-pin-badge="1">${expanded.has(r.id) ? '▲' : '▼ ' + r.c.length}</div>` : '';
   el.innerHTML = `<div class="nm">${r.n}${q}</div>${sub}${badge}`;
   el.style.top = pinTopPx() + 'px'; el.style.display = 'block';
-  mask.style.display = 'block'; mask.style.height = (pinBottomPx() + 16) + 'px';
+  /* ASAL FIX: tree wala hissa (view) hi main naam ke NEECHE se shuru hota hai —
+     scroll par naam/linein is kinare ko paar karke upar ja hi nahi saktein */
+  const pb = pinBottomPx();
+  view.style.top = pb + 'px';
+  document.getElementById('pinSvg').style.top = pb + 'px';
   document.getElementById('pinSvg').style.display = 'block';
   drawPinLink();
 }
@@ -449,7 +449,7 @@ function drawPinLink(){
   const r = viewRoots[0];
   const kids = expanded.has(r.id) ? r.c.filter(k => pos.has(k.id)) : [];
   if(!kids.length){ svg.innerHTML = ''; return; }
-  const vw = view.clientWidth, cx = vw / 2, rb = pinBottomPx() + 14;
+  const vw = view.clientWidth, cx = vw / 2, rb = 14;   /* pinSvg ab pin ke neeche se shuru hai */
   const xs = kids.map(k => pos.get(k.id).x * cam.k + cam.x);
   const tops = kids.map(k => pos.get(k.id).y * cam.k + cam.y);
   /* bus hamesha FIXED pin aur bachon ke darmiyan — scroll par line pin se alag nahi hoti.
@@ -476,15 +476,13 @@ function clampCam(){
     minTop = Math.min(minTop, p.y); maxBot = Math.max(maxBot, p.y + 64);
     x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2); }
   if(minTop > 1e8) return;
-  const pinB = pinBottomPx();
-  /* neeche drag mehdood: pehli generation main naam se door nahi jati,
-     taake connector line hamesha chhoti rahe */
-  const floorY = pinB + 48 - minTop * cam.k;
+  /* view ab main naam ke neeche se shuru hai — saari limits view ke andar ki hain.
+     neeche drag mehdood: pehli generation naam se door nahi jati (line chhoti rehti hai) */
+  const floorY = 48 - minTop * cam.k;
   if(cam.y > floorY + 60) cam.y = floorY + 60;
-  /* upar scroll: naam main naam ke peeche (mask ke neeche) chhupte hue upar ja sakte hain
-     taake zoom par gehri naslein bhi dekhi ja saken — lekin aakhri naam bhi
-     pin ke neeche se poori tarah gayab nahi hota */
-  const upLimit = pinB + 30 - maxBot * cam.k;
+  /* upar scroll: naam view ke upar wale kinare par ruk jate hain (naam ke upar kabhi nahi),
+     lekin aakhri naam bhi poori tarah gayab nahi hota */
+  const upLimit = 30 - maxBot * cam.k;
   if(cam.y < upLimit) cam.y = upLimit;
   const cxS = (x0 + x1) / 2 * cam.k + cam.x, bw = Math.max((x1 - x0) * cam.k, 60);
   if(cxS < -bw * 0.35) cam.x += (-bw * 0.35 - cxS);
@@ -528,7 +526,7 @@ view.addEventListener('pointerup', endPtr); view.addEventListener('pointercancel
 function zoomAt(mx, my, f){
   /* pinned view me zoom hamesha MAIN NAAM ke neeche wale point se hota hai —
      is liye zoom karne par neeche ke naam upar nahi uthte, sirf neeche ki taraf phailte hain */
-  if(pinActive()){ mx = view.clientWidth / 2; my = pinBottomPx(); }
+  if(pinActive()){ mx = view.clientWidth / 2; my = 0; }
   const k2 = Math.min(2.6, Math.max(0.12, cam.k * f));
   cam.x = mx - (mx - cam.x) * (k2 / cam.k); cam.y = my - (my - cam.y) * (k2 / cam.k); cam.k = k2; applyCam(); }
 view.addEventListener('wheel', e => { e.preventDefault();
@@ -596,12 +594,12 @@ function fitVisible(){
       x0 = Math.min(x0, p.x - CW/2); x1 = Math.max(x1, p.x + CW/2);
       y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + 64); }
     if(x1 < 0){ return; }
-    const vw = view.clientWidth, vh = view.clientHeight, pinB = pinBottomPx();
+    const vw = view.clientWidth, vh = view.clientHeight;
     /* side margin: cards hamesha screen ke ANDAR fit hon, borders na katein */
-    let k = Math.min((vw - 40) / (x1 - x0), (vh - pinB - 100) / Math.max(y1 - y0, 1), 1.35);
+    let k = Math.min((vw - 40) / (x1 - x0), (vh - 44) / Math.max(y1 - y0, 1), 1.35);
     k = Math.max(k, 0.4);
     world.style.transition = 'transform .45s ease';
-    cam = { k, x: (vw - (x1 - x0) * k) / 2 - x0 * k, y: pinB + 56 - y0 * k };
+    cam = { k, x: (vw - (x1 - x0) * k) / 2 - x0 * k, y: 56 - y0 * k };
     applyCam(); world.style.transition = 'none';
     return;
   }
