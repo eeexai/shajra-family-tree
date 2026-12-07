@@ -138,13 +138,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #ptr{position:fixed;left:50%;top:8px;transform:translate(-50%,-70px);z-index:96;background:rgba(5,10,20,.95);
   border:1.5px solid var(--gold);color:var(--gold-b);border-radius:999px;padding:8px 16px;font-size:12.5px;
   font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-#linePanel,#defPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
+#linePanel,#defPanel,#boxPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
   width:min(430px,94vw);background:rgba(5,10,20,.97);border:1.6px solid #fff;border-radius:16px;
   padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
-#linePanel .who,#defPanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
-#linePanel .fld{margin-bottom:9px}
-#linePanel .fld label{display:block;font-size:10.5px;letter-spacing:1.2px;color:#9FB4D8;margin-bottom:5px}
-#linePanel .hint,#defPanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
+#linePanel .who,#defPanel .who,#boxPanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
+#linePanel .fld,#boxPanel .fld{margin-bottom:9px}
+#linePanel .fld label,#boxPanel .fld label{display:block;font-size:10.5px;letter-spacing:1.2px;color:#9FB4D8;margin-bottom:5px}
+#linePanel .hint,#defPanel .hint,#boxPanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
 .aboutTx{font-size:13.5px;line-height:1.75;color:#e6edf9}
 .aboutTx .ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16.5px;line-height:2;color:#FFE088}
 .lchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
@@ -249,13 +249,16 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 
 <div id="linePanel">
   <div class="who" id="lpTitle">Line</div>
-  <div class="fld"><label>THICKNESS — <span id="lpWV"></span>px</label>
+  <div style="background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.35);border-radius:10px;margin-bottom:10px;text-align:center">
+    <svg id="lpSvg" width="200" height="58" viewBox="0 0 200 58" style="display:block;margin:0 auto"></svg>
+  </div>
+  <div class="fld"><label>LINE KI MOTAI — <span id="lpWV"></span>px</label>
     <input type="range" id="lpW" min="1" max="9" step="0.5" style="padding:0;width:100%"></div>
-  <div class="fld" id="lpLenFld"><label>LENGTH / FAASLA — <span id="lpDyV"></span>px</label>
+  <div class="fld" id="lpLenFld"><label>LINE KI LAMBAI / FAASLA — <span id="lpDyV"></span>px</label>
     <input type="range" id="lpDy" min="0" max="90" step="2" style="padding:0;width:100%"></div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
-    <button class="btn btn-out" id="lpApplyAll">Apply to all</button>
-    <button class="btn btn-out" id="lpReset">Reset line</button>
+    <button class="btn btn-out" id="lpApplyAll">Sab par lagao</button>
+    <button class="btn btn-out" id="lpReset">Line reset karo</button>
     <button class="btn btn-gold" id="lpSave">💾 Save</button>
     <button class="btn btn-out" id="lpClose">✕</button>
   </div>
@@ -272,6 +275,26 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
     <button class="btn btn-out" id="defClose">✕</button>
   </div>
   <div class="hint" id="defMsg">Pehle screen set karo (zoom / left-right), phir yahan Set dabao — pehli baar aane wale ko yehi screen dikhegi</div>
+</div>
+
+<div id="boxPanel">
+  <div class="who" id="bpTitle">🎨 Edit Box</div>
+  <div class="fld"><label>BOX WIDTH — <span id="bpWV"></span>px</label>
+    <input type="range" id="bpW" min="100" max="210" step="2" style="padding:0;width:100%"></div>
+  <div class="fld"><label>NAME SIZE — <span id="bpNsV"></span>px</label>
+    <input type="range" id="bpNs" min="13" max="26" step="0.5" style="padding:0;width:100%"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <div class="fld"><label>BOX COLOUR</label><input type="color" id="bpBg" style="height:38px;padding:3px;width:100%"></div>
+    <div class="fld"><label>BORDER</label><input type="color" id="bpBd" style="height:38px;padding:3px;width:100%"></div>
+    <div class="fld"><label>NAME COLOUR</label><input type="color" id="bpTx" style="height:38px;padding:3px;width:100%"></div>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-out" id="bpApplyAll">Apply to ALL boxes</button>
+    <button class="btn btn-out" id="bpReset">Reset box</button>
+    <button class="btn btn-gold" id="bpSave">💾 Save</button>
+    <button class="btn btn-out" id="bpClose">✕</button>
+  </div>
+  <div class="hint" id="bpMsg">Changes live nazar ayengi — Save dabane par save hongi</div>
 </div>
 
 <div class="veil" id="setVeil"><div class="panel">
@@ -307,6 +330,26 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   <div class="fld"><label>SECOND PERSON</label><input id="relB" type="text" placeholder="Type name in Urdu..." autocomplete="off"><div class="drop" id="dropB"></div></div>
   <button class="btn btn-gold" id="relGo" style="width:100%;padding:12px;font-size:15px">&#128269; Find Relationship</button>
   <div id="relOut"><div id="relText"></div><div id="relChain"></div></div>
+</div></div>
+
+<div class="veil" id="personVeil"><div class="panel" style="max-width:430px">
+  <button class="x" data-x="personVeil">✕</button>
+  <h2 id="pvName" style="font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:24px"></h2>
+  <div class="hint" id="pvMeta"></div>
+  <div class="fld"><label>EDIT NAME</label>
+    <div style="display:flex;gap:7px"><input id="pvNameInp" type="text" style="flex:1">
+    <button class="btn btn-gold" id="pvSaveName">💾 Save</button></div></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 10px">
+    <button class="btn btn-out" id="pvDec">⚰️ مرحوم</button>
+    <button class="btn btn-out" id="pvApprove" style="border-color:#22C55E;color:#4ade80">✓ Approve</button>
+    <button class="btn btn-out" id="pvAdd">➕ Add Child</button>
+    <button class="btn btn-out" id="pvBox">🎨 Edit Box</button>
+    <button class="btn btn-out" id="pvDel" style="border-color:#FF5451;color:#FF8982">🗑 Remove</button>
+  </div>
+  <div class="fld" id="pvAddFld" style="display:none"><label>NEW CHILD NAME (URDU)</label>
+    <div style="display:flex;gap:7px"><input id="pvChildInp" type="text" style="flex:1" placeholder="Bache ka naam likho...">
+    <button class="btn btn-gold" id="pvAddSave">➕ Add</button></div></div>
+  <div class="hint" id="pvMsg" style="min-height:16px"></div>
 </div></div>
 
 <div class="veil" id="adminVeil"><div class="panel" style="max-width:400px">
@@ -359,6 +402,16 @@ function saveLineEdits(){ try{ localStorage.setItem('shajraLineEditsV1', JSON.st
 function segW(id, dflt){ const e = lineEdits[id]; return (e && e.w) ? e.w : dflt; }
 function segDy(id){ const e = lineEdits[id]; return (e && e.dy) ? e.dy : 0; }
 function setSeg(id, k, v){ if(v == null) return; lineEdits[id] = {...(lineEdits[id] || {}), [k]: v}; }
+/* per-box edits (admin): nodeId -> {w: width, ns: name size, bg, bd, tx} — sirf usi box par */
+let boxEdits = {};
+try{ boxEdits = JSON.parse(localStorage.getItem('shajraBoxEditsV1') || '{}') || {}; }catch(e){ boxEdits = {}; }
+let selBox = null;
+function saveBoxEdits(){ try{ localStorage.setItem('shajraBoxEditsV1', JSON.stringify(boxEdits)); }catch(e){} }
+function setBox(id, k, v){ if(v == null) return; boxEdits[id] = {...(boxEdits[id] || {}), [k]: v}; }
+function boxStyle(id){ const e = boxEdits[id]; if(!e) return '';
+  return (e.w ? `width:${e.w}px;` : '') + (e.bg ? `background:${e.bg};` : '') + (e.bd ? `border-color:${e.bd};` : ''); }
+function nmStyle(id){ const e = boxEdits[id]; if(!e) return '';
+  return (e.ns ? `font-size:${e.ns}px;` : '') + (e.tx ? `color:${e.tx};` : ''); }
 let viewRoots = ROOTS;
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ROOTS)); }catch(e){} }
 
@@ -471,8 +524,8 @@ function render(){
     else if(isRoot && node.grp) sub = '<div class="sub">برادران</div>';
     const q = node.u ? ' <span class="q">(?)</span>' : '';
     const badge = node.c.length ? `<div class="badge" data-badge="${n.id}">${expanded.has(n.id) ? '▲ ' : '▼ '}${node.c.length}</div>` : '';
-    html += `<div class="${cls}" data-node="${n.id}" style="left:${p.x}px;top:${p.y}px">
-      <div class="nm">${node.n}${q}</div>${sub}${badge}</div>`;
+    html += `<div class="${cls}" data-node="${n.id}" style="left:${p.x}px;top:${p.y}px;${boxStyle(n.id)}">
+      <div class="nm" style="${nmStyle(n.id)}">${node.n}${q}</div>${sub}${badge}</div>`;
     if(expanded.has(n.id)) for(const k of node.c) build(k, false);
   }
   for(const r of viewRoots){ if(r.id === pinId){ if(expanded.has(r.id)) for(const k of r.c) build(k, false); }
@@ -518,7 +571,11 @@ function showPin(){
   if(r.d) sub = '<div class="sub">مرحوم</div>';
   else if(curNav.view === 'branch' && r.b) sub = `<div class="sub" style="font-family:'Segoe UI',sans-serif">${r.b}</div>`;
   const badge = r.c.length ? `<div class="badge" data-pin-badge="1">${expanded.has(r.id) ? '▲ ' : '▼ '}${r.c.length}</div>` : '';
-  el.innerHTML = `<div class="nm">${r.n}${q}</div>${sub}${badge}`;
+  el.innerHTML = `<div class="nm" style="${nmStyle(r.id)}">${r.n}${q}</div>${sub}${badge}`;
+  const beP = boxEdits[r.id] || {};
+  el.style.width = beP.w ? beP.w + 'px' : '';
+  el.style.background = beP.bg || '';
+  el.style.borderColor = beP.bd || '';
   el.style.top = pinTopPx() + 'px'; el.style.display = 'block';
   /* ASAL FIX: tree wala hissa (view) hi main naam ke NEECHE se shuru hota hai —
      scroll par naam/linein is kinare ko paar karke upar ja hi nahi saktein */
@@ -556,7 +613,7 @@ document.getElementById('pinRoot').addEventListener('click', e => {
   const r = viewRoots[0];
   if(e.target.closest('[data-pin-badge]')){
     expanded.has(r.id) ? expanded.delete(r.id) : expanded.add(r.id); fitVisible(); return; }
-  if(admin){ selId = r.id; render(); showAdminBar(); } else showDetail(r.id);
+  if(admin){ openPerson(r.id); } else showDetail(r.id);
 });
 function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
   for(const [id, p] of pos){ if(id === rid) continue;
@@ -683,8 +740,9 @@ view.addEventListener('pointerup', e => {
   if(seg){ if(admin) openLinePanel(seg.dataset.seg); return; }
   const el = hit.closest('[data-node]');
   if(el){ const id = +el.dataset.node;
-    if(admin){ selId = id; selSeg = null; document.getElementById('linePanel').style.display = 'none';
-      render(); showAdminBar(); } else showDetail(id); }
+    if(admin){ selSeg = null; document.getElementById('linePanel').style.display = 'none';
+      document.getElementById('boxPanel').style.display = 'none'; openPerson(id); }
+    else showDetail(id); }
   else if(!admin) hideDetail();
 });
 function fatherName(id){ const p = parentOf.get(id); return p ? byId.get(p).n : null; }
@@ -806,7 +864,8 @@ window.addEventListener('popstate', e => {
   if(kbConsuming){ kbConsuming = false; kbGuard = false; return; }
   if(kbGuard){ kbGuard = false;
     if(isTextInp(document.activeElement)){ document.activeElement.blur(); return; } }
-  if(anyVeilOpen()){ closeVeils(); history.pushState({nav: curNav}, ''); return; }
+  if(anyVeilOpen()){ closeVeils(); history.pushState({nav: curNav}, '');
+    if(admin && selId) showAdminBar(); return; }
   applyNav((e.state && e.state.nav) || {view: 'home'});
 });
 document.getElementById('expAll').onclick = () => { for(const id of byId.keys()) expanded.add(id);
@@ -926,8 +985,9 @@ document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e =>
 
 /* ---------- admin ---------- */
 document.getElementById('adminBtn').onclick = () => {
-  if(admin){ admin = false; selId = null; selSeg = null; document.getElementById('adminBar').style.display = 'none';
+  if(admin){ admin = false; selId = null; selSeg = null; selBox = null; document.getElementById('adminBar').style.display = 'none';
     document.getElementById('linePanel').style.display = 'none';
+    document.getElementById('boxPanel').style.display = 'none';
     document.getElementById('defPanel').style.display = 'none'; render(); return; }
   document.getElementById('adminErr').textContent = '';
   document.getElementById('adminIdInp').value = '';
@@ -952,9 +1012,10 @@ function showAdminBar(){ const bar = document.getElementById('adminBar');
   document.getElementById('admWho').textContent = selId ? byId.get(selId).n : '—';
   document.getElementById('admApprove').style.display = (selId && byId.get(selId).u) ? '' : 'none';
   document.getElementById('admDec').textContent = (selId && byId.get(selId).d) ? '⚰️ زندہ کرو' : '⚰️ مرحوم'; }
-document.getElementById('admDone').onclick = () => { admin = false; selId = null; selSeg = null;
+document.getElementById('admDone').onclick = () => { admin = false; selId = null; selSeg = null; selBox = null;
   document.getElementById('adminBar').style.display = 'none';
   document.getElementById('linePanel').style.display = 'none';
+  document.getElementById('boxPanel').style.display = 'none';
   document.getElementById('defPanel').style.display = 'none'; render(); };
 document.getElementById('admEdit').onclick = () => { if(!selId) return;
   const n = byId.get(selId); const v = prompt('Edit name:', n.n); if(v && v.trim()){ n.n = v.trim(); }
@@ -1021,10 +1082,10 @@ function openLinePanel(id){
   document.getElementById('adminBar').style.display = 'none';
   document.getElementById('defPanel').style.display = 'none';
   const t = id[0];
-  document.getElementById('lpTitle').textContent = t === 'b' ? '↔ Horizontal Line' : '↕ Vertical Line';
+  document.getElementById('lpTitle').textContent = t === 'b' ? '↔ Aari Line (horizontal)' : '↕ Seedhi Line (vertical)';
   document.getElementById('lpLenFld').style.display = t === 'b' ? 'none' : 'block';
   document.getElementById('lpApplyAll').textContent =
-    t === 'b' ? 'Apply to ALL horizontal lines' : 'Apply to ALL vertical lines';
+    t === 'b' ? 'Sab aari lines par lagao' : 'Sab seedhi lines par lagao';
   document.getElementById('lpMsg').textContent = 'Changes live nazar ayengi — Save dabane par save hongi';
   syncLinePanel();
   document.getElementById('linePanel').style.display = 'block';
@@ -1033,13 +1094,26 @@ function openLinePanel(id){
 function syncLinePanel(){ if(!selSeg) return; const e = lineEdits[selSeg] || {};
   const w = e.w || SET.lineW, dy = e.dy || 0;
   document.getElementById('lpW').value = w; document.getElementById('lpWV').textContent = w;
-  document.getElementById('lpDy').value = dy; document.getElementById('lpDyV').textContent = dy; }
+  document.getElementById('lpDy').value = dy; document.getElementById('lpDyV').textContent = dy;
+  drawLpPrev(); }
+/* section ke andar SAMPLE line — motai/lambai badalne par yehi line live badalti hai,
+   taake mobile par peeche tree na dikhe to bhi size samajh aa jaye */
+function drawLpPrev(){ if(!selSeg) return; const e = lineEdits[selSeg] || {};
+  const w = e.w || SET.lineW, dy = e.dy || 0, t = selSeg[0], col = '#D4AF37';
+  const st = `stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" style="filter:drop-shadow(0 0 4px ${col})"`;
+  let inner = '';
+  if(t === 'b'){ inner = `<path d="M 15 29 L 185 29" ${st}/>`; }
+  else if(t === 'p'){ const y1 = 8 + 16 + dy * 0.42, y2 = Math.min(y1 + 13, 55);
+    inner = `<path d="M 100 6 L 100 ${y1} M 55 ${y1} L 145 ${y1} M 55 ${y1} L 55 ${y2} M 145 ${y1} L 145 ${y2}" ${st}/>`; }
+  else { const y1 = 10 + 16 + dy * 0.42;
+    inner = `<path d="M 25 10 L 175 10 M 100 10 L 100 ${y1}" ${st}/>`; }
+  document.getElementById('lpSvg').innerHTML = inner; }
 document.getElementById('lpW').addEventListener('input', (e) => { if(!selSeg) return;
   setSeg(selSeg, 'w', +e.target.value);
-  document.getElementById('lpWV').textContent = e.target.value; render(); });
+  document.getElementById('lpWV').textContent = e.target.value; render(); drawLpPrev(); });
 document.getElementById('lpDy').addEventListener('input', (e) => { if(!selSeg) return;
   setSeg(selSeg, 'dy', +e.target.value);
-  document.getElementById('lpDyV').textContent = e.target.value; render(); });
+  document.getElementById('lpDyV').textContent = e.target.value; render(); drawLpPrev(); });
 document.getElementById('lpApplyAll').onclick = () => { if(!selSeg) return;
   const t = selSeg[0], cur = lineEdits[selSeg] || {};
   for(const n of byId.values()){
@@ -1056,6 +1130,98 @@ document.getElementById('lpSave').onclick = () => { saveLineEdits();
   document.getElementById('lpMsg').textContent = '✓ Saved — ye line ki settings save ho gayin'; };
 document.getElementById('lpClose').onclick = () => { selSeg = null;
   document.getElementById('linePanel').style.display = 'none'; render();
+  if(admin) showAdminBar(); };
+
+/* ---------- person edit section (admin): naam par tap -> poora section khulta hai ---------- */
+function openPerson(id){
+  selId = id; selSeg = null; hideDetail();
+  document.getElementById('linePanel').style.display = 'none';
+  document.getElementById('defPanel').style.display = 'none';
+  document.getElementById('boxPanel').style.display = 'none';
+  document.getElementById('adminBar').style.display = 'none';
+  const n = byId.get(id); if(!n) return;
+  document.getElementById('pvName').textContent = n.n;
+  document.getElementById('pvMeta').textContent =
+    (fatherName(id) ? 'Walid: ' + fatherName(id) + '  ·  ' : '') + 'Bachay: ' + n.c.length +
+    (n.u ? '  ·  (?) abhi tasdeeq baqi' : '') + (n.d ? '  ·  مرحوم' : '');
+  document.getElementById('pvNameInp').value = n.n;
+  document.getElementById('pvAddFld').style.display = 'none';
+  document.getElementById('pvMsg').textContent = '';
+  syncPersonPanel(); render(); openVeil('personVeil');
+}
+function syncPersonPanel(){ const n = byId.get(selId); if(!n) return;
+  document.getElementById('pvDec').textContent = n.d ? '⚰️ زندہ کرو' : '⚰️ مرحوم';
+  document.getElementById('pvApprove').style.display = n.u ? '' : 'none'; }
+function pvMsg(t){ document.getElementById('pvMsg').textContent = t; }
+document.getElementById('pvSaveName').onclick = () => { const n = byId.get(selId); if(!n) return;
+  const v = document.getElementById('pvNameInp').value.trim(); if(!v) return;
+  n.n = v; document.getElementById('pvName').textContent = v;
+  save(); reindex(); render(); pvMsg('✓ Naam save ho gaya'); };
+document.getElementById('pvDec').onclick = () => { const n = byId.get(selId); if(!n) return;
+  n.d = n.d ? 0 : 1; save(); render(); syncPersonPanel();
+  pvMsg(n.d ? '✓ مرحوم mark ho gaya' : '✓ زندہ kar diya gaya'); };
+document.getElementById('pvApprove').onclick = () => { const n = byId.get(selId); if(!n) return;
+  n.u = 0; save(); reindex(); render(); syncPersonPanel(); pvMsg('✓ Approve ho gaya — (?) hat gaya'); };
+document.getElementById('pvAdd').onclick = () => {
+  const f = document.getElementById('pvAddFld');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none'; };
+document.getElementById('pvAddSave').onclick = () => { const n = byId.get(selId); if(!n) return;
+  const v = document.getElementById('pvChildInp').value.trim(); if(!v) return;
+  let mx = 0; for(const id of byId.keys()) mx = Math.max(mx, id);
+  n.c.push({id: mx + 1, n: v, u: 1, d: 0, c: []});
+  expanded.add(selId); document.getElementById('pvChildInp').value = '';
+  save(); reindex(); render(); openPerson(selId); pvMsg('✓ Bacha add ho gaya'); };
+document.getElementById('pvDel').onclick = () => { const n = byId.get(selId); if(!n) return;
+  if(!confirm(`Remove "${n.n}" and all descendants?`)) return;
+  const pid = parentOf.get(selId);
+  if(pid) byId.get(pid).c = byId.get(pid).c.filter(k => k.id !== selId);
+  else ROOTS = ROOTS.filter(r => r.id !== selId);
+  if(focusId === selId){ focusId = null; viewRoots = ROOTS; document.getElementById('focusBar').style.display = 'none'; }
+  selId = null; save(); reindex(); buildHome(); history.back(); applyNav({view: 'home'}); };
+document.getElementById('pvBox').onclick = () => { if(!selId) return;
+  document.getElementById('personVeil').style.display = 'none'; openBoxPanel(selId); };
+
+/* ---------- per-box edit panel (admin) ---------- */
+function openBoxPanel(id){
+  selBox = id; hideDetail();
+  document.getElementById('adminBar').style.display = 'none';
+  document.getElementById('bpTitle').textContent = '🎨 Edit Box — ' + (byId.get(id) || {}).n;
+  document.getElementById('bpMsg').textContent = 'Changes live nazar ayengi — Save dabane par save hongi';
+  syncBoxPanel();
+  document.getElementById('boxPanel').style.display = 'block';
+  render();
+}
+function syncBoxPanel(){ if(!selBox) return; const e = boxEdits[selBox] || {};
+  const isRoot = ROOTS.some(r => r.id === selBox);
+  const w = e.w || SET.boxW, ns = e.ns || SET.nmSize;
+  document.getElementById('bpW').value = w; document.getElementById('bpWV').textContent = w;
+  document.getElementById('bpNs').value = ns; document.getElementById('bpNsV').textContent = ns;
+  document.getElementById('bpBg').value = e.bg || (isRoot ? '#D9A441' : '#121B2F');
+  document.getElementById('bpBd').value = e.bd || '#D4AF37';
+  document.getElementById('bpTx').value = e.tx || (isRoot ? '#231A02' : '#FFFFFF'); }
+document.getElementById('bpW').addEventListener('input', e => { if(!selBox) return;
+  setBox(selBox, 'w', +e.target.value);
+  document.getElementById('bpWV').textContent = e.target.value; render(); });
+document.getElementById('bpNs').addEventListener('input', e => { if(!selBox) return;
+  setBox(selBox, 'ns', +e.target.value);
+  document.getElementById('bpNsV').textContent = e.target.value; render(); });
+document.getElementById('bpBg').addEventListener('input', e => { if(!selBox) return;
+  setBox(selBox, 'bg', e.target.value); render(); });
+document.getElementById('bpBd').addEventListener('input', e => { if(!selBox) return;
+  setBox(selBox, 'bd', e.target.value); render(); });
+document.getElementById('bpTx').addEventListener('input', e => { if(!selBox) return;
+  setBox(selBox, 'tx', e.target.value); render(); });
+document.getElementById('bpApplyAll').onclick = () => { if(!selBox) return;
+  const cur = boxEdits[selBox] || {};
+  for(const n of byId.values()) boxEdits[n.id] = {...cur};
+  render(); document.getElementById('bpMsg').textContent = 'Sab boxes par apply ho gaya — ab Save dabao'; };
+document.getElementById('bpReset').onclick = () => { if(!selBox) return;
+  delete boxEdits[selBox]; syncBoxPanel(); render();
+  document.getElementById('bpMsg').textContent = 'Ye box default par wapas — Save dabao'; };
+document.getElementById('bpSave').onclick = () => { saveBoxEdits();
+  document.getElementById('bpMsg').textContent = '✓ Saved — is box ki settings save ho gayin'; };
+document.getElementById('bpClose').onclick = () => { selBox = null;
+  document.getElementById('boxPanel').style.display = 'none'; render();
   if(admin) showAdminBar(); };
 
 /* ---------- default screen (admin): pehli baar aane wale ko yehi view dikhega ---------- */
