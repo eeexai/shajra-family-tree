@@ -115,7 +115,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 .veil{position:fixed;inset:0;background:rgba(3,7,15,.66);z-index:95;display:none;align-items:center;justify-content:center;padding:16px}
 #setVeil{background:rgba(3,7,15,.35);align-items:flex-start;padding-top:12px}
 .panel{background:rgba(11,21,40,.97);border:1.6px solid var(--gold);border-radius:20px;max-width:520px;width:100%;
-  max-height:88vh;overflow:auto;padding:22px;box-shadow:0 0 34px rgba(212,175,55,.35),0 24px 60px rgba(0,0,0,.6)}
+  max-height:min(88vh,100%);overflow:auto;padding:22px;box-shadow:0 0 34px rgba(212,175,55,.35),0 24px 60px rgba(0,0,0,.6)}
 .panel h2{color:var(--gold-b);font-size:19px;margin-bottom:4px}
 .panel .hint{color:#9db8d9;font-size:12.5px;margin-bottom:14px}
 .fld{margin-bottom:12px;position:relative}
@@ -208,7 +208,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   #stats{text-align:center}
   #fullBtn{bottom:78px}
   #ctl{bottom:76px}
-  .veil{align-items:flex-start;padding-top:14px}
+  /* panels mobile par bhi CENTER me khulenge (user ki demand 2026-12-07);
+     keyboard khulne par fitVeils() veil ko visible hisse ke barabar kar deta
+     hai, is liye panel khud-ba-khud upar aa jata hai, keyboard ke peeche nahi chhupta */
   #adminBar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;align-items:center;
     gap:6px;padding:8px 10px;bottom:10px}
   #adminBar .who{width:auto;flex:0 0 auto;white-space:nowrap;font-size:11px}
@@ -1133,6 +1135,13 @@ document.getElementById('relGo').onclick = () => {
 /* ---------- about / veils ---------- */
 function anyVeilOpen(){ return [...document.querySelectorAll('.veil')].some(v => v.style.display === 'flex'); }
 function closeVeils(){ document.querySelectorAll('.veil').forEach(v => v.style.display = 'none'); }
+/* keyboard khul jaye to har veil ko screen ke DIKHNE wale hisse ke barabar
+   kar do — panel center me rehta hai aur keyboard ke upar aa jata hai */
+function fitVeils(){ const vv = window.visualViewport; if(!vv) return;
+  document.querySelectorAll('.veil').forEach(v => {
+    v.style.height = vv.height + 'px'; v.style.top = vv.offsetTop + 'px'; }); }
+if(window.visualViewport){ visualViewport.addEventListener('resize', fitVeils);
+  visualViewport.addEventListener('scroll', fitVeils); }
 function openVeil(id){ document.getElementById(id).style.display = 'flex';
   history.pushState({modal: id}, ''); }
 document.getElementById('aboutBtn').onclick = () => openVeil('aboutVeil');
