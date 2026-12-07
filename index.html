@@ -751,7 +751,23 @@ function goNav(n){ history.pushState({nav: n}, ''); applyNav(n); }
 function focusOn(id){ goNav({view: 'focus', id}); }
 document.getElementById('exitFocus').onclick = () => history.back();
 document.getElementById('backChip').onclick = () => history.back();
+/* ---------- keyboard guard: pehla Back = sirf keyboard band, doosra Back = peeche ---------- */
+let kbGuard = false, kbConsuming = false;
+const isTextInp = el => !!(el && el.matches && el.matches('input[type="text"]'));
+document.addEventListener('focusin', e => {
+  if(isTextInp(e.target) && !kbGuard){ kbGuard = true; history.pushState({kb: 1}, ''); }
+});
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    if(!kbGuard || isTextInp(document.activeElement)) return;
+    if(history.state && history.state.kb){ kbConsuming = true; history.back(); }
+    else kbGuard = false;
+  }, 60);
+});
 window.addEventListener('popstate', e => {
+  if(kbConsuming){ kbConsuming = false; kbGuard = false; return; }
+  if(kbGuard){ kbGuard = false;
+    if(isTextInp(document.activeElement)){ document.activeElement.blur(); return; } }
   if(anyVeilOpen()){ closeVeils(); history.pushState({nav: curNav}, ''); return; }
   applyNav((e.state && e.state.nav) || {view: 'home'});
 });
