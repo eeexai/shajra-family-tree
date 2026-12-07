@@ -134,13 +134,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
 #adminBar .btn{padding:8px 13px;font-size:12.5px}
 #adminBar .who{width:100%;text-align:center;font-size:12px;color:#c8d6ee}
 #adminBar .who span{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16px;color:#fff}
-#linePanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
+#linePanel,#defPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
   width:min(430px,94vw);background:rgba(5,10,20,.97);border:1.6px solid #fff;border-radius:16px;
   padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
-#linePanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
+#linePanel .who,#defPanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
 #linePanel .fld{margin-bottom:9px}
 #linePanel .fld label{display:block;font-size:10.5px;letter-spacing:1.2px;color:#9FB4D8;margin-bottom:5px}
-#linePanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
+#linePanel .hint,#defPanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
 .aboutTx{font-size:13.5px;line-height:1.75;color:#e6edf9}
 .aboutTx .ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16.5px;line-height:2;color:#FFE088}
 .lchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
@@ -182,6 +182,10 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   #fullBtn{bottom:78px}
   #ctl{bottom:76px}
   .veil{align-items:flex-start;padding-top:14px}
+  #adminBar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;align-items:center;
+    gap:6px;padding:8px 10px;bottom:10px}
+  #adminBar .who{width:auto;flex:0 0 auto;white-space:nowrap;font-size:11px}
+  #adminBar .btn{flex:0 0 auto;padding:7px 11px;font-size:12px}
 }
 </style>
 </head>
@@ -232,6 +236,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
   <button class="btn btn-out" id="admApprove" style="border-color:#22C55E;color:#4ade80">✓ Approve</button>
   <button class="btn btn-out" id="admDel" style="border-color:#FF5451;color:#FF8982">🗑 Remove</button>
   <button class="btn btn-out" id="admSet">⚙️ Settings</button>
+  <button class="btn btn-out" id="admDef">📺 Default Screen</button>
   <button class="btn btn-gold" id="admDone">Done</button>
 </div>
 
@@ -248,6 +253,18 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent;pad
     <button class="btn btn-out" id="lpClose">✕</button>
   </div>
   <div class="hint" id="lpMsg">Changes live nazar ayengi — Save dabane par save hongi</div>
+</div>
+
+<div id="defPanel">
+  <div class="who">📺 Default Screen — <span id="defDev"></span></div>
+  <div class="hint" id="defInfo" style="margin:0 0 3px"></div>
+  <div class="hint" id="defCur" style="margin:0 0 10px"></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold" id="defSet">✓ Set this view as Default</button>
+    <button class="btn btn-out" id="defReset">Reset</button>
+    <button class="btn btn-out" id="defClose">✕</button>
+  </div>
+  <div class="hint" id="defMsg">Pehle screen set karo (zoom / left-right), phir yahan Set dabao — pehli baar aane wale ko yehi screen dikhegi</div>
 </div>
 
 <div class="veil" id="setVeil"><div class="panel">
@@ -856,7 +873,8 @@ document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e =>
 /* ---------- admin ---------- */
 document.getElementById('adminBtn').onclick = () => {
   if(admin){ admin = false; selId = null; selSeg = null; document.getElementById('adminBar').style.display = 'none';
-    document.getElementById('linePanel').style.display = 'none'; render(); return; }
+    document.getElementById('linePanel').style.display = 'none';
+    document.getElementById('defPanel').style.display = 'none'; render(); return; }
   const id = prompt('Enter Admin ID:');
   if(id === ADMIN_ID){ admin = true;
     document.getElementById('adminBar').style.display = 'flex';
@@ -871,7 +889,8 @@ function showAdminBar(){ const bar = document.getElementById('adminBar');
   document.getElementById('admDec').textContent = (selId && byId.get(selId).d) ? '⚰️ زندہ کرو' : '⚰️ مرحوم'; }
 document.getElementById('admDone').onclick = () => { admin = false; selId = null; selSeg = null;
   document.getElementById('adminBar').style.display = 'none';
-  document.getElementById('linePanel').style.display = 'none'; render(); };
+  document.getElementById('linePanel').style.display = 'none';
+  document.getElementById('defPanel').style.display = 'none'; render(); };
 document.getElementById('admEdit').onclick = () => { if(!selId) return;
   const n = byId.get(selId); const v = prompt('Edit name:', n.n); if(v && v.trim()){ n.n = v.trim(); }
   const d = confirm('کیا یہ شخص مرحوم ہے؟\nOK = مرحوم · Cancel = زندہ'); n.d = d ? 1 : 0;
@@ -935,6 +954,7 @@ document.getElementById('setSave').onclick = (e) => { applySettings(); saveLineE
 function openLinePanel(id){
   selSeg = id; hideDetail();
   document.getElementById('adminBar').style.display = 'none';
+  document.getElementById('defPanel').style.display = 'none';
   const t = id[0];
   document.getElementById('lpTitle').textContent = t === 'b' ? '↔ Horizontal Line' : '↕ Vertical Line';
   document.getElementById('lpLenFld').style.display = t === 'b' ? 'none' : 'block';
@@ -970,7 +990,59 @@ document.getElementById('lpReset').onclick = () => { if(!selSeg) return;
 document.getElementById('lpSave').onclick = () => { saveLineEdits();
   document.getElementById('lpMsg').textContent = '✓ Saved — ye line ki settings save ho gayin'; };
 document.getElementById('lpClose').onclick = () => { selSeg = null;
-  document.getElementById('linePanel').style.display = 'none'; render(); };
+  document.getElementById('linePanel').style.display = 'none'; render();
+  if(admin) showAdminBar(); };
+
+/* ---------- default screen (admin): pehli baar aane wale ko yehi view dikhega ---------- */
+function loadDefViews(){ try{ return JSON.parse(localStorage.getItem('shajraDefViewV1') || '{}') || {}; }catch(e){ return {}; } }
+function defKey(){ return isMobile() ? 'mobile' : 'desktop'; }
+function viewLabel(n){ if(!n) return '—';
+  if(n.view === 'home') return 'Home';
+  if(n.view === 'full') return 'Full Tree';
+  if(n.view === 'branch') return 'Branch — ' + ((byId.get(n.rootId) || {}).n || '');
+  if(n.view === 'focus') return 'Focus — ' + ((byId.get(n.id) || {}).n || '');
+  return n.view; }
+function syncDefPanel(msg){
+  document.getElementById('defDev').textContent = isMobile() ? '📱 Mobile' : '💻 Laptop';
+  document.getElementById('defInfo').textContent =
+    'Ab wali screen: ' + viewLabel(curNav) + ' · Zoom ' + Math.round(cam.k * 100) + '%';
+  const d = loadDefViews()[defKey()];
+  document.getElementById('defCur').textContent = d
+    ? 'Saved default: ' + viewLabel(d.nav) + ' · Zoom ' + Math.round(d.cam.k * 100) + '%'
+    : 'Abhi is device ki koi default save nahi hai';
+  if(msg) document.getElementById('defMsg').textContent = msg;
+}
+function openDefPanel(){ hideDetail();
+  document.getElementById('linePanel').style.display = 'none';
+  document.getElementById('adminBar').style.display = 'none';
+  syncDefPanel();
+  document.getElementById('defPanel').style.display = 'block'; }
+document.getElementById('admDef').onclick = openDefPanel;
+document.getElementById('defSet').onclick = () => {
+  const defs = loadDefViews();
+  defs[defKey()] = {nav: curNav, expanded: [...expanded], cam: {...cam}, curLH};
+  try{ localStorage.setItem('shajraDefViewV1', JSON.stringify(defs)); }catch(e){}
+  syncDefPanel('✓ Default save ho gaya — ab pehli baar is device par yehi screen khulegi');
+};
+document.getElementById('defReset').onclick = () => {
+  const defs = loadDefViews(); delete defs[defKey()];
+  try{ localStorage.setItem('shajraDefViewV1', JSON.stringify(defs)); }catch(e){}
+  syncDefPanel('Default khatam — ab pehli screen auto-fit wali ayegi');
+};
+document.getElementById('defClose').onclick = () => {
+  document.getElementById('defPanel').style.display = 'none';
+  if(admin) showAdminBar(); };
+function applyDefView(){
+  const d = loadDefViews()[defKey()];
+  if(!d || !d.nav) return;
+  if(d.nav.view === 'home' && isMobile()) return;   /* mobile home = cards, camera nahi hoti */
+  applyNav(d.nav);
+  expanded = new Set(d.expanded || []);
+  curLH = d.curLH || LH;
+  cam = {...d.cam};
+  history.replaceState({nav: d.nav}, '');
+  render(); applyCam(); placeBars();
+}
 
 /* ---------- init ---------- */
 applySettings();
@@ -985,6 +1057,7 @@ window.addEventListener('resize', () => { placeBars();
 buildHome();
 history.replaceState({nav: {view: 'home'}}, '');
 placeBars(); applyNav({view: 'home'});
+applyDefView();
 </script>
 </body>
 </html>
