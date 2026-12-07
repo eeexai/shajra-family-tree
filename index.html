@@ -112,6 +112,15 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 @keyframes mbsGlow{0%,100%{box-shadow:0 0 10px rgba(233,195,73,.35),0 6px 18px rgba(0,0,0,.5)}
   50%{box-shadow:0 0 24px rgba(233,195,73,.8),0 6px 18px rgba(0,0,0,.5)}}
 #mbsPill b{color:#FFE088}
+/* ghoomti hui gold light — border ke gird safar karti hai (user ki choice 2026-12-07) */
+@property --mbsA{syntax:'<angle>';initial-value:0deg;inherits:false}
+#mbsPill::before{content:'';position:absolute;inset:-1px;border-radius:999px;padding:1.6px;
+  background:conic-gradient(from var(--mbsA), transparent 0deg, transparent 255deg,
+    rgba(233,195,73,.9) 305deg, #FFF3B0 332deg, rgba(233,195,73,.9) 345deg, transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude; animation:mbsSpin 3.4s linear infinite; pointer-events:none}
+@keyframes mbsSpin{to{--mbsA:360deg}}
 #legend{position:fixed;right:12px;bottom:56px;z-index:43;background:rgba(7,14,28,.8);border:1px solid rgba(255,255,255,.16);
   border-radius:999px;padding:5px 13px;font-size:11px;color:#dbe4f5;display:flex;gap:12px}
 #legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
