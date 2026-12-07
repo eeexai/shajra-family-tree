@@ -932,7 +932,8 @@ document.getElementById('adminBtn').onclick = () => {
   document.getElementById('adminErr').textContent = '';
   document.getElementById('adminIdInp').value = '';
   openVeil('adminVeil');
-  setTimeout(() => document.getElementById('adminIdInp').focus(), 60); };
+  /* mobile par keyboard khud-ba-khud NAHI khulega — sirf field par tap karne se khulega */
+  if(!isMobile()) setTimeout(() => document.getElementById('adminIdInp').focus(), 60); };
 function tryAdmin(){
   const inp = document.getElementById('adminIdInp');
   if(inp.value.trim() === ADMIN_ID){ admin = true;
