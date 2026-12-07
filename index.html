@@ -951,7 +951,7 @@ function buildHome(){
     <div class="en">Select a branch to open its tree</div></div>` +
     `<div class="bcard full" data-full="1">
       <div class="bn">مکمل شجرہ</div>
-      <div class="bi"><b>View Full Tree</b> &nbsp;·&nbsp; All ${countPersons(ROOTS[0]) + countPersons(ROOTS[1]) + countPersons(ROOTS[2]) + countPersons(ROOTS[3])} Members together</div>
+      <div class="bi"><b>View Full Tree</b> &nbsp;·&nbsp; All ${ROOTS.reduce((s, r) => s + countPersons(r), 0)} Members together</div>
     </div>` +
     ROOTS.map(r => `<div class="bcard" data-branch="${r.id}">
       <div class="bn">${r.n}</div>
