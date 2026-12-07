@@ -1303,7 +1303,9 @@ let ptrRestored = false;
 try{ const ps = sessionStorage.getItem('shajraPtrState');
   if(ps){ sessionStorage.removeItem('shajraPtrState');
     ptrRestored = applyViewState(JSON.parse(ps)); } }catch(e){}
-if(!ptrRestored) applyDefView();
+/* FIRST OPEN par hamesha HOME screen (user ki sakht hidayat) — saved default
+   screen ab khud-ba-khud apply NAHI hoti; sirf pull-to-refresh par wahi
+   screen wapas ati hai jis par refresh kiya tha */
 </script>
 </body>
 </html>
