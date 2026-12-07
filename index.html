@@ -434,6 +434,7 @@ const byId = new Map(), parentOf = new Map();
 function indexAll(nodes, par){ for(const n of nodes){ byId.set(n.id, n); parentOf.set(n.id, par); indexAll(n.c, n.id); } }
 function reindex(){ byId.clear(); parentOf.clear(); indexAll(ROOTS, null); }
 reindex();
+function findByName(nm){ for(const n of byId.values()) if(n.n === nm) return n; return null; }
 
 let expanded = new Set(), focusId = null, selId = null, admin = false;
 /* editMode: admin login ke baad bhi editing tabhi hogi jab header wala
@@ -490,9 +491,12 @@ function defaultExpand(){ /* first open: main names BIG, tree mostly closed —
 defaultExpand();
 
 /* ---------- stats ---------- */
+/* HOME SCREEN branch buttons (user ne approve kiye 2026-12-07): ye 4 leaders
+   home par card ban kar ayenge; click par un ki line stuck view me khulegi */
+const HOME_LEADERS = ['نور مصطفیٰ', 'نور احمد', 'نور محمد', 'ولی محمد'];
 function stats(){ let total=0, maxd=0;
   (function walk(ns,d){ for(const n of ns){ if(!n.grp) total++; maxd=Math.max(maxd,d); walk(n.c,d+1); } })(ROOTS,1);
-  return {total, branches: ROOTS.length, gens: maxd}; }
+  return {total, branches: HOME_LEADERS.length, gens: maxd}; }
 /* stats har render par fresh — member add/remove hote hi header + About
    ke numbers khud-ba-khud update (koi manual kaam nahi) */
 function fillStats(){ const ST = stats();
@@ -1014,14 +1018,17 @@ function buildHome(){
       <div class="bn">مکمل شجرہ</div>
       <div class="bi"><b>View Full Tree</b> &nbsp;·&nbsp; All ${ROOTS.reduce((s, r) => s + countPersons(r), 0)} Members together</div>
     </div>` +
-    ROOTS.map(r => `<div class="bcard" data-branch="${r.id}">
+    HOME_LEADERS.map(nm => { const r = findByName(nm); if(!r) return '';
+      return `<div class="bcard" data-leader="${r.id}">
       <div class="bn">${r.n}</div>
-      <div class="bi"><b>${r.b || ''}</b> &nbsp;·&nbsp; ${countPersons(r)} Members${r.grp && !r.lc ? ' &nbsp;·&nbsp; links not confirmed' : ''}</div>
-    </div>`).join('');
+      <div class="bi"><b>Branch</b> &nbsp;·&nbsp; ${countPersons(r)} Members</div>
+    </div>`; }).join('');
   cards.querySelectorAll('[data-branch]').forEach(el =>
     el.onclick = () => { const rid = +el.dataset.branch;
       if(admin && editMode) openHomeEdit(rid);
       else goNav({view: 'branch', rootId: rid}); });
+  cards.querySelectorAll('[data-leader]').forEach(el =>
+    el.onclick = () => goNav({view: 'focus', id: +el.dataset.leader}));
   const fullCard = cards.querySelector('[data-full]');
   if(fullCard) fullCard.onclick = () => goNav({view: 'full'});
   const tabs = document.getElementById('tabs');
