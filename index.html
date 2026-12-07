@@ -138,13 +138,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
 #ptr{position:fixed;left:50%;top:8px;transform:translate(-50%,-70px);z-index:96;background:rgba(5,10,20,.95);
   border:1.5px solid var(--gold);color:var(--gold-b);border-radius:999px;padding:8px 16px;font-size:12.5px;
   font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-#linePanel,#defPanel,#boxPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
+#linePanel,#defPanel,#boxPanel,#homeEditPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:67;display:none;
   width:min(430px,94vw);background:rgba(5,10,20,.97);border:1.6px solid #fff;border-radius:16px;
   padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
-#linePanel .who,#defPanel .who,#boxPanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
-#linePanel .fld,#boxPanel .fld{margin-bottom:9px}
-#linePanel .fld label,#boxPanel .fld label{display:block;font-size:10.5px;letter-spacing:1.2px;color:#9FB4D8;margin-bottom:5px}
-#linePanel .hint,#defPanel .hint,#boxPanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
+#linePanel .who,#defPanel .who,#boxPanel .who,#homeEditPanel .who{text-align:center;font-size:13px;color:#fff;margin-bottom:8px;font-weight:700}
+#linePanel .fld,#boxPanel .fld,#homeEditPanel .fld{margin-bottom:9px}
+#linePanel .fld label,#boxPanel .fld label,#homeEditPanel .fld label{display:block;font-size:10.5px;letter-spacing:1.2px;color:#9FB4D8;margin-bottom:5px}
+#linePanel .hint,#defPanel .hint,#boxPanel .hint,#homeEditPanel .hint{font-size:11.5px;color:#9FB4D8;text-align:center;margin-top:7px}
 .aboutTx{font-size:13.5px;line-height:1.75;color:#e6edf9}
 .aboutTx .ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;font-size:16.5px;line-height:2;color:#FFE088}
 .lchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
@@ -297,6 +297,23 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   <div class="hint" id="bpMsg">Changes live nazar ayengi — Save dabane par save hongi</div>
 </div>
 
+<div id="homeEditPanel">
+  <div class="who" id="heTitle">✏️ Edit Branch</div>
+  <div class="fld"><label>BRANCH NAME (URDU)</label>
+    <input id="heName" type="text" style="width:100%"></div>
+  <div class="fld"><label>BRANCH LABEL (ENGLISH)</label>
+    <input id="heLabel" type="text" style="width:100%"></div>
+  <div id="heLinksFld" style="margin-bottom:10px">
+    <button class="btn btn-out" id="heLinks" style="width:100%"></button>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold" id="heSave">💾 Save</button>
+    <button class="btn btn-out" id="heOpen">Open branch →</button>
+    <button class="btn btn-out" id="heClose">✕</button>
+  </div>
+  <div class="hint" id="heMsg"></div>
+</div>
+
 <div class="veil" id="setVeil"><div class="panel">
   <button class="x" data-x="setVeil">✕</button>
   <h2>⚙️ Admin Settings</h2>
@@ -392,6 +409,9 @@ function reindex(){ byId.clear(); parentOf.clear(); indexAll(ROOTS, null); }
 reindex();
 
 let expanded = new Set(), focusId = null, selId = null, admin = false;
+/* editMode: admin login ke baad bhi editing tabhi hogi jab header wala
+   "Edit Screen" button ON ho — OFF ho to tap par sirf details ayengi */
+let editMode = false;
 /* per-line edits (admin): segId -> {w: thickness, dy: extra length}
    segId: 'p<parentId>' = parent ki seedhi line, 'b<parentId>' = horizontal line,
           'c<childId>' = bache ki seedhi line. Sirf usi line par apply hota hai. */
@@ -512,7 +532,7 @@ function render(){
     if(row.root.id === pinId) continue;
     const rp = pos.get(row.root.id);
     html += `<div class="blabel" style="left:${rp.x}px;top:${rp.y - 34}px">${row.root.b || ''}` +
-      (row.root.grp ? '<small>links not confirmed</small>' : '') + `</div>`;
+      (row.root.grp && !row.root.lc ? '<small>links not confirmed</small>' : '') + `</div>`;
   }
   function build(n, isRoot){
     const p = pos.get(n.id); if(!p) return;
@@ -618,7 +638,7 @@ document.getElementById('pinRoot').addEventListener('click', e => {
   const r = viewRoots[0];
   if(e.target.closest('[data-pin-badge]')){
     expanded.has(r.id) ? expanded.delete(r.id) : expanded.add(r.id); fitVisible(); return; }
-  if(admin){ openPerson(r.id); } else showDetail(r.id);
+  if(admin && editMode){ openPerson(r.id); } else showDetail(r.id);
 });
 function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
   for(const [id, p] of pos){ if(id === rid) continue;
@@ -742,10 +762,10 @@ view.addEventListener('pointerup', e => {
     expanded.has(id) ? expanded.delete(id) : expanded.add(id);
     if(pinActive()) fitVisible(); else render(); return; }
   const seg = hit.closest('[data-seg]');
-  if(seg){ if(admin) openLinePanel(seg.dataset.seg); return; }
+  if(seg){ if(admin && editMode) openLinePanel(seg.dataset.seg); return; }
   const el = hit.closest('[data-node]');
   if(el){ const id = +el.dataset.node;
-    if(admin){ selSeg = null; document.getElementById('linePanel').style.display = 'none';
+    if(admin && editMode){ selSeg = null; document.getElementById('linePanel').style.display = 'none';
       document.getElementById('boxPanel').style.display = 'none'; openPerson(id); }
     else showDetail(id); }
   else if(!admin) hideDetail();
@@ -818,6 +838,7 @@ function fitVisible(){
 }
 function applyNav(n){
   curNav = n; curLH = LH; hideDetail(); closeVeils();
+  document.getElementById('homeEditPanel').style.display = 'none';
   const cards = document.getElementById('homeCards');
   const back = document.getElementById('backChip');
   const fb = document.getElementById('focusBar');
@@ -889,10 +910,12 @@ function buildHome(){
     </div>` +
     ROOTS.map(r => `<div class="bcard" data-branch="${r.id}">
       <div class="bn">${r.n}</div>
-      <div class="bi"><b>${r.b || ''}</b> &nbsp;·&nbsp; ${countPersons(r)} Members${r.grp ? ' &nbsp;·&nbsp; links not confirmed' : ''}</div>
+      <div class="bi"><b>${r.b || ''}</b> &nbsp;·&nbsp; ${countPersons(r)} Members${r.grp && !r.lc ? ' &nbsp;·&nbsp; links not confirmed' : ''}</div>
     </div>`).join('');
   cards.querySelectorAll('[data-branch]').forEach(el =>
-    el.onclick = () => goNav({view: 'branch', rootId: +el.dataset.branch}));
+    el.onclick = () => { const rid = +el.dataset.branch;
+      if(admin && editMode) openHomeEdit(rid);
+      else goNav({view: 'branch', rootId: rid}); });
   const fullCard = cards.querySelector('[data-full]');
   if(fullCard) fullCard.onclick = () => goNav({view: 'full'});
   const tabs = document.getElementById('tabs');
@@ -989,11 +1012,22 @@ document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e =>
   if(e.target === v) history.back(); }));
 
 /* ---------- admin ---------- */
+/* login ke baad Admin wala button hi Edit ON/OFF button ban jata hai (user ki hidayat) */
+function syncAdminBtn(){ const b = document.getElementById('adminBtn');
+  if(!admin){ b.textContent = 'Admin'; b.style.background = ''; b.style.color = ''; b.style.borderColor = ''; return; }
+  if(editMode){ b.textContent = '✅ Editing ON'; b.style.background = 'linear-gradient(180deg,#22C55E,#15803D)';
+    b.style.color = '#fff'; b.style.borderColor = '#4ADE80'; }
+  else { b.textContent = '✏️ Edit Screen'; b.style.background = ''; b.style.color = ''; b.style.borderColor = ''; } }
 document.getElementById('adminBtn').onclick = () => {
-  if(admin){ admin = false; selId = null; selSeg = null; selBox = null; document.getElementById('adminBar').style.display = 'none';
-    document.getElementById('linePanel').style.display = 'none';
-    document.getElementById('boxPanel').style.display = 'none';
-    document.getElementById('defPanel').style.display = 'none'; render(); return; }
+  if(admin){ /* ab ye button Edit ON/OFF hai — logout neeche Done se hota hai */
+    editMode = !editMode; syncAdminBtn();
+    if(!editMode){ selSeg = null; selBox = null;
+      document.getElementById('linePanel').style.display = 'none';
+      document.getElementById('boxPanel').style.display = 'none';
+      document.getElementById('homeEditPanel').style.display = 'none';
+      if(document.getElementById('personVeil').style.display === 'flex') history.back();
+      render(); }
+    showAdminBar(); return; }
   document.getElementById('adminErr').textContent = '';
   document.getElementById('adminIdInp').value = '';
   openVeil('adminVeil');
@@ -1001,10 +1035,10 @@ document.getElementById('adminBtn').onclick = () => {
   if(!isMobile()) setTimeout(() => document.getElementById('adminIdInp').focus(), 60); };
 function tryAdmin(){
   const inp = document.getElementById('adminIdInp');
-  if(inp.value.trim() === ADMIN_ID){ admin = true;
+  if(inp.value.trim() === ADMIN_ID){ admin = true; editMode = false; syncAdminBtn();
     inp.blur(); closeVeils();
     document.getElementById('adminBar').style.display = 'flex';
-    document.getElementById('admWho').textContent = '— tap any name —';
+    document.getElementById('admWho').textContent = 'Editing OFF — upar ✏️ Edit Screen ON karo';
     document.getElementById('admApprove').style.display = 'none';
   } else {
     document.getElementById('adminErr').textContent = '❌ Wrong Admin ID — please try again';
@@ -1014,13 +1048,16 @@ document.getElementById('adminGo').onclick = tryAdmin;
 document.getElementById('adminIdInp').addEventListener('keydown', e => { if(e.key === 'Enter') tryAdmin(); });
 function showAdminBar(){ const bar = document.getElementById('adminBar');
   bar.style.display = 'flex';
-  document.getElementById('admWho').textContent = selId ? byId.get(selId).n : '—';
+  document.getElementById('admWho').textContent = selId ? byId.get(selId).n :
+    (editMode ? '— kisi naam par tap karo —' : 'Editing OFF — upar ✏️ Edit Screen ON karo');
   document.getElementById('admApprove').style.display = (selId && byId.get(selId).u) ? '' : 'none';
   document.getElementById('admDec').textContent = (selId && byId.get(selId).d) ? '⚰️ زندہ کرو' : '⚰️ مرحوم'; }
-document.getElementById('admDone').onclick = () => { admin = false; selId = null; selSeg = null; selBox = null;
+document.getElementById('admDone').onclick = () => { admin = false; editMode = false; syncAdminBtn();
+  selId = null; selSeg = null; selBox = null;
   document.getElementById('adminBar').style.display = 'none';
   document.getElementById('linePanel').style.display = 'none';
   document.getElementById('boxPanel').style.display = 'none';
+  document.getElementById('homeEditPanel').style.display = 'none';
   document.getElementById('defPanel').style.display = 'none'; render(); };
 document.getElementById('admEdit').onclick = () => { if(!selId) return;
   const n = byId.get(selId); const v = prompt('Edit name:', n.n); if(v && v.trim()){ n.n = v.trim(); }
@@ -1227,6 +1264,39 @@ document.getElementById('bpSave').onclick = () => { saveBoxEdits();
   document.getElementById('bpMsg').textContent = '✓ Saved — is box ki settings save ho gayin'; };
 document.getElementById('bpClose').onclick = () => { selBox = null;
   document.getElementById('boxPanel').style.display = 'none'; render();
+  if(admin) showAdminBar(); };
+
+/* ---------- home screen branch-card edit (admin + Edit ON) ---------- */
+let selHome = null;
+function openHomeEdit(id){
+  selHome = id; const r = byId.get(id); if(!r) return;
+  document.getElementById('adminBar').style.display = 'none';
+  document.getElementById('heTitle').textContent = '✏️ Edit — ' + r.n;
+  document.getElementById('heName').value = r.n;
+  document.getElementById('heLabel').value = r.b || '';
+  document.getElementById('heLinksFld').style.display = r.grp ? 'block' : 'none';
+  syncHeLinks(); document.getElementById('heMsg').textContent = '';
+  document.getElementById('homeEditPanel').style.display = 'block';
+}
+function syncHeLinks(){ const r = byId.get(selHome); if(!r) return;
+  document.getElementById('heLinks').textContent = r.lc
+    ? '✅ Links confirmed hain — tap karke wapas NOT confirmed karo'
+    : '🔗 Links abhi NOT confirmed — tap karke confirm karo'; }
+document.getElementById('heLinks').onclick = () => { const r = byId.get(selHome); if(!r) return;
+  r.lc = r.lc ? 0 : 1; save(); buildHome(); syncHeLinks();
+  document.getElementById('heMsg').textContent = r.lc ? '✓ Links confirmed — label hat gaya' : '✓ Links wapas NOT confirmed'; };
+document.getElementById('heSave').onclick = () => { const r = byId.get(selHome); if(!r) return;
+  const v = document.getElementById('heName').value.trim();
+  if(v) r.n = v;
+  r.b = document.getElementById('heLabel').value.trim();
+  document.getElementById('heTitle').textContent = '✏️ Edit — ' + r.n;
+  save(); reindex(); buildHome(); render();
+  document.getElementById('heMsg').textContent = '✓ Save ho gaya'; };
+document.getElementById('heOpen').onclick = () => { if(!selHome) return;
+  document.getElementById('homeEditPanel').style.display = 'none';
+  goNav({view: 'branch', rootId: selHome}); };
+document.getElementById('heClose').onclick = () => {
+  document.getElementById('homeEditPanel').style.display = 'none';
   if(admin) showAdminBar(); };
 
 /* ---------- default screen (admin): pehli baar aane wale ko yehi view dikhega ---------- */
