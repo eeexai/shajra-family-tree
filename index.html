@@ -108,9 +108,11 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border:1px solid var(--gold);color:#F3D27A;border-radius:999px;padding:8px 15px;
   font-size:13px;font-family:'Segoe UI',sans-serif;cursor:pointer;
-  animation:mbsGlow 2.6s ease-in-out infinite}
-@keyframes mbsGlow{0%,100%{box-shadow:0 0 10px rgba(233,195,73,.35),0 6px 18px rgba(0,0,0,.5)}
-  50%{box-shadow:0 0 24px rgba(233,195,73,.8),0 6px 18px rgba(0,0,0,.5)}}
+  box-shadow:0 0 14px rgba(233,195,73,.45),0 6px 18px rgba(0,0,0,.5);
+  animation:mbsBreath 2.8s ease-in-out infinite}
+/* pill khud smooth sa bara/chhota hota hai; peeche wala glow pulse KHATAM —
+   glow sirf static hai, ghoomti light ::before me chalti rehti hai (user 2026-12-07) */
+@keyframes mbsBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 #mbsPill b{color:#FFE088}
 /* ghoomti hui gold light — border ke gird safar karti hai (user ki choice 2026-12-07) */
 @property --mbsA{syntax:'<angle>';initial-value:0deg;inherits:false}
