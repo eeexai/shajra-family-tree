@@ -297,8 +297,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   </div>
   <div class="fld"><label>LINE KI MOTAI — <span id="lpWV"></span>px</label>
     <input type="range" id="lpW" min="1" max="9" step="0.5" style="padding:0;width:100%"></div>
-  <div class="fld" id="lpLenFld"><label>LINE KI LAMBAI / FAASLA — <span id="lpDyV"></span>px</label>
-    <input type="range" id="lpDy" min="0" max="90" step="2" style="padding:0;width:100%"></div>
+  <div class="fld" id="lpExFld"><label><span id="lpExLbl">LINE KI LAMBAI</span> — <span id="lpExV"></span>px</label>
+    <input type="range" id="lpEx" min="-40" max="80" step="2" style="padding:0;width:100%"></div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
     <button class="btn btn-out" id="lpApplyAll">Sab par lagao</button>
     <button class="btn btn-out" id="lpResetPoint">📌 Is design ko Reset bana do</button>
@@ -491,6 +491,10 @@ let selSeg = null;
 function saveLineEdits(){ try{ localStorage.setItem('shajraLineEditsV2', JSON.stringify(lineEdits)); }catch(e){} }
 function segW(id, dflt){ const e = lineEdits[id]; return (e && e.w) ? e.w : dflt; }
 function segDy(id){ const e = lineEdits[id]; return (e && e.dy) ? e.dy : 0; }
+/* ex = line ki apni lambai: aari line left/right phailti hai, seedhi line
+   bus se aage/peeche barhti hai. (Purana dy = naslon ka faasla, wo waisa hi
+   rahega — us ka slider user ne 2026-12-07 ko hatwa diya.) */
+function segEx(id){ const e = lineEdits[id]; return (e && e.ex) ? e.ex : 0; }
 function setSeg(id, k, v){ if(v == null) return; lineEdits[id] = {...(lineEdits[id] || {}), [k]: v}; }
 /* per-box edits (admin): nodeId -> {w: width, ns: name size, bg, bd, tx} — sirf usi box par */
 let boxEdits = {};
@@ -593,11 +597,12 @@ function render(){
     const kids = visibleKids(n).filter(k => pos.has(k.id));
     if(kids.length){
       const midY = p.y + 64 + (curLH - 64) / 2 + segDy('p' + n.id);
-      segPath(`M ${p.x} ${p.y + 64} L ${p.x} ${midY}`, 'p' + n.id);
+      segPath(`M ${p.x} ${p.y + 64} L ${p.x} ${midY + segEx('p' + n.id)}`, 'p' + n.id);
       const xs = kids.map(k => pos.get(k.id).x);
-      segPath(`M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`, 'b' + n.id);
+      const exB = Math.max(segEx('b' + n.id), -((Math.max(...xs) - Math.min(...xs)) / 2 - 6));
+      segPath(`M ${Math.min(...xs) - exB} ${midY} L ${Math.max(...xs) + exB} ${midY}`, 'b' + n.id);
       for(const k of kids){ const kp = pos.get(k.id);
-        segPath(`M ${kp.x} ${midY} L ${kp.x} ${kp.y}`, 'c' + k.id); }
+        segPath(`M ${kp.x} ${midY - segEx('c' + k.id)} L ${kp.x} ${kp.y}`, 'c' + k.id); }
       kids.forEach(k => draw(k));
     }
   }
@@ -710,9 +715,10 @@ function drawPinLink(){
   const mk = (d, id) => { const w = segW(id, SET.lineW), sel = selSeg === id;
     return `<path d="${d}" data-seg="${id}" fill="none" style="stroke:${sel ? '#FFFFFF' : 'var(--line)'};stroke-width:${w};stroke-linecap:round;filter:drop-shadow(0 0 5px ${sel ? '#FFFFFF' : 'var(--line)'})"/>` +
            `<path d="${d}" data-seg="${id}" fill="none" style="stroke:rgba(0,0,0,0);stroke-width:16;pointer-events:stroke"/>`; };
-  let out = mk(`M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY}`, 'p' + r.id);
-  out += mk(`M ${Math.min(...xs)} ${busY} L ${Math.max(...xs)} ${busY}`, 'b' + r.id);
-  kids.forEach((k, i) => { out += mk(`M ${xs[i]} ${busY} L ${xs[i]} ${tops[i]}`, 'c' + k.id); });
+  let out = mk(`M ${cx} ${rb} L ${cx} ${mid} L ${busCx} ${mid} L ${busCx} ${busY + segEx('p' + r.id) * cam.k}`, 'p' + r.id);
+  const exS = Math.max(segEx('b' + r.id) * cam.k, -((Math.max(...xs) - Math.min(...xs)) / 2 - 6));
+  out += mk(`M ${Math.min(...xs) - exS} ${busY} L ${Math.max(...xs) + exS} ${busY}`, 'b' + r.id);
+  kids.forEach((k, i) => { out += mk(`M ${xs[i]} ${busY - segEx('c' + k.id) * cam.k} L ${xs[i]} ${tops[i]}`, 'c' + k.id); });
   svg.innerHTML = out;
 }
 /* STEP WINDOW SLIDE (user ki demand): teer (badge) se 2 generations se aage
@@ -1255,7 +1261,8 @@ function openLinePanel(id){
   document.getElementById('defPanel').style.display = 'none';
   const t = id[0];
   document.getElementById('lpTitle').textContent = t === 'b' ? '↔ Aari Line (horizontal)' : '↕ Seedhi Line (vertical)';
-  document.getElementById('lpLenFld').style.display = t === 'b' ? 'none' : 'block';
+  document.getElementById('lpExLbl').textContent =
+    t === 'b' ? 'AARI LINE KI LAMBAI — LEFT / RIGHT' : 'SEEDHI LINE KI LAMBAI — UPAR / NEECHE';
   document.getElementById('lpApplyAll').textContent =
     t === 'b' ? 'Sab aari lines par lagao' : 'Sab seedhi lines par lagao';
   document.getElementById('lpMsg').textContent = 'Changes live nazar ayengi — Save dabane par save hongi';
@@ -1264,35 +1271,35 @@ function openLinePanel(id){
   render();
 }
 function syncLinePanel(){ if(!selSeg) return; const e = lineEdits[selSeg] || {};
-  const w = e.w || SET.lineW, dy = e.dy || 0;
+  const w = e.w || SET.lineW, ex = e.ex || 0;
   document.getElementById('lpW').value = w; document.getElementById('lpWV').textContent = w;
-  document.getElementById('lpDy').value = dy; document.getElementById('lpDyV').textContent = dy;
+  document.getElementById('lpEx').value = ex; document.getElementById('lpExV').textContent = ex;
   drawLpPrev(); }
 /* section ke andar SAMPLE line — motai/lambai badalne par yehi line live badalti hai,
    taake mobile par peeche tree na dikhe to bhi size samajh aa jaye */
 function drawLpPrev(){ if(!selSeg) return; const e = lineEdits[selSeg] || {};
-  const w = e.w || SET.lineW, dy = e.dy || 0, t = selSeg[0], col = '#D4AF37';
+  const w = e.w || SET.lineW, ex = e.ex || 0, t = selSeg[0], col = '#D4AF37';
   const st = `stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" style="filter:drop-shadow(0 0 4px ${col})"`;
   let inner = '';
-  if(t === 'b'){ inner = `<path d="M 15 29 L 185 29" ${st}/>`; }
-  else if(t === 'p'){ const y1 = 8 + 16 + dy * 0.42, y2 = Math.min(y1 + 13, 55);
-    inner = `<path d="M 100 6 L 100 ${y1} M 55 ${y1} L 145 ${y1} M 55 ${y1} L 55 ${y2} M 145 ${y1} L 145 ${y2}" ${st}/>`; }
-  else { const y1 = 10 + 16 + dy * 0.42;
-    inner = `<path d="M 25 10 L 175 10 M 100 10 L 100 ${y1}" ${st}/>`; }
+  if(t === 'b'){ const a = Math.max(2, 15 - ex * 0.45), b2 = Math.min(198, 185 + ex * 0.45);
+    inner = `<path d="M ${a} 29 L ${b2} 29" ${st}/>`; }
+  else if(t === 'p'){ const yEnd = Math.max(12, Math.min(54, 24 + ex * 0.42));
+    inner = `<path d="M 100 6 L 100 ${yEnd} M 55 24 L 145 24 M 55 24 L 55 36 M 145 24 L 145 36" ${st}/>`; }
+  else { const yTop = Math.max(2, Math.min(26, 10 - ex * 0.42));
+    inner = `<path d="M 25 10 L 175 10 M 100 ${yTop} L 100 34" ${st}/>`; }
   document.getElementById('lpSvg').innerHTML = inner; }
 document.getElementById('lpW').addEventListener('input', (e) => { if(!selSeg) return;
   setSeg(selSeg, 'w', +e.target.value);
   document.getElementById('lpWV').textContent = e.target.value; render(); drawLpPrev(); });
-document.getElementById('lpDy').addEventListener('input', (e) => { if(!selSeg) return;
-  setSeg(selSeg, 'dy', +e.target.value);
-  document.getElementById('lpDyV').textContent = e.target.value; render(); drawLpPrev(); });
+document.getElementById('lpEx').addEventListener('input', (e) => { if(!selSeg) return;
+  setSeg(selSeg, 'ex', +e.target.value);
+  document.getElementById('lpExV').textContent = e.target.value; render(); drawLpPrev(); });
 document.getElementById('lpApplyAll').onclick = () => { if(!selSeg) return;
   const t = selSeg[0], cur = lineEdits[selSeg] || {};
   for(const n of byId.values()){
-    if(t === 'b'){ setSeg('b' + n.id, 'w', cur.w); }
+    if(t === 'b'){ setSeg('b' + n.id, 'w', cur.w); setSeg('b' + n.id, 'ex', cur.ex); }
     else { setSeg('p' + n.id, 'w', cur.w); setSeg('c' + n.id, 'w', cur.w);
-      if(t === 'p') setSeg('p' + n.id, 'dy', cur.dy);
-      if(t === 'c') setSeg('c' + n.id, 'dy', cur.dy); }
+      setSeg('p' + n.id, 'ex', cur.ex); setSeg('c' + n.id, 'ex', cur.ex); }
   }
   render(); document.getElementById('lpMsg').textContent = 'Sab lines par apply ho gaya — ab Save dabao'; };
 /* reset point: poori lines-design ka snapshot — Reset dabane par factory
