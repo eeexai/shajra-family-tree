@@ -259,7 +259,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
     <input type="range" id="lpDy" min="0" max="90" step="2" style="padding:0;width:100%"></div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
     <button class="btn btn-out" id="lpApplyAll">Sab par lagao</button>
+    <button class="btn btn-out" id="lpResetPoint">📌 Is design ko Reset bana do</button>
     <button class="btn btn-out" id="lpReset">Line reset karo</button>
+    <button class="btn btn-out" id="lpResetAll">Sab lines reset karo</button>
     <button class="btn btn-gold" id="lpSave">💾 Save</button>
     <button class="btn btn-out" id="lpClose">✕</button>
   </div>
@@ -297,7 +299,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
   </div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
     <button class="btn btn-out" id="bpApplyAll">Apply to ALL boxes</button>
+    <button class="btn btn-out" id="bpResetPoint">📌 Is design ko Reset bana do</button>
     <button class="btn btn-out" id="bpReset">Reset box</button>
+    <button class="btn btn-out" id="bpResetAll">Sab boxes reset karo</button>
     <button class="btn btn-gold" id="bpSave">💾 Save</button>
     <button class="btn btn-out" id="bpClose">✕</button>
   </div>
@@ -1145,9 +1149,23 @@ document.getElementById('lpApplyAll').onclick = () => { if(!selSeg) return;
       if(t === 'c') setSeg('c' + n.id, 'dy', cur.dy); }
   }
   render(); document.getElementById('lpMsg').textContent = 'Sab lines par apply ho gaya — ab Save dabao'; };
+/* reset point: poori lines-design ka snapshot — Reset dabane par factory
+   default nahi, TUMHARA banaya hua design wapas ata hai */
+let lineResetSnap = null;
+try{ lineResetSnap = JSON.parse(localStorage.getItem('shajraLineResetV1') || 'null'); }catch(e){ lineResetSnap = null; }
+document.getElementById('lpResetPoint').onclick = () => {
+  lineResetSnap = JSON.parse(JSON.stringify(lineEdits));
+  try{ localStorage.setItem('shajraLineResetV1', JSON.stringify(lineResetSnap)); }catch(e){}
+  document.getElementById('lpMsg').textContent = '✓ Reset point ban gaya — ab Reset dabane par yehi design wapas ayega'; };
 document.getElementById('lpReset').onclick = () => { if(!selSeg) return;
-  delete lineEdits[selSeg]; syncLinePanel(); render();
-  document.getElementById('lpMsg').textContent = 'Ye line default par wapas — Save dabao'; };
+  if(lineResetSnap && lineResetSnap[selSeg]) lineEdits[selSeg] = {...lineResetSnap[selSeg]};
+  else delete lineEdits[selSeg];
+  syncLinePanel(); render();
+  document.getElementById('lpMsg').textContent = lineResetSnap ? 'Ye line reset-point par wapas — Save dabao' : 'Ye line default par wapas — Save dabao'; };
+document.getElementById('lpResetAll').onclick = () => {
+  lineEdits = lineResetSnap ? JSON.parse(JSON.stringify(lineResetSnap)) : {};
+  syncLinePanel(); render();
+  document.getElementById('lpMsg').textContent = lineResetSnap ? 'Saari lines reset-point par wapas — Save dabao' : 'Saari lines default par wapas — Save dabao'; };
 document.getElementById('lpSave').onclick = () => { saveLineEdits(); selSeg = null;
   document.getElementById('linePanel').style.display = 'none'; render();
   if(admin) showAdminBar(); /* Save = save + panel khud band */ };
@@ -1278,9 +1296,22 @@ document.getElementById('bpApplyAll').onclick = () => { if(!selBox) return;
   const cur = boxEdits[selBox] || {};
   for(const n of byId.values()) boxEdits[n.id] = {...cur};
   render(); document.getElementById('bpMsg').textContent = 'Sab boxes par apply ho gaya — ab Save dabao'; };
+/* boxes ka reset point — lines wala hi system */
+let boxResetSnap = null;
+try{ boxResetSnap = JSON.parse(localStorage.getItem('shajraBoxResetV1') || 'null'); }catch(e){ boxResetSnap = null; }
+document.getElementById('bpResetPoint').onclick = () => {
+  boxResetSnap = JSON.parse(JSON.stringify(boxEdits));
+  try{ localStorage.setItem('shajraBoxResetV1', JSON.stringify(boxResetSnap)); }catch(e){}
+  document.getElementById('bpMsg').textContent = '✓ Reset point ban gaya — ab Reset dabane par yehi design wapas ayega'; };
 document.getElementById('bpReset').onclick = () => { if(!selBox) return;
-  delete boxEdits[selBox]; syncBoxPanel(); render();
-  document.getElementById('bpMsg').textContent = 'Ye box default par wapas — Save dabao'; };
+  if(boxResetSnap && boxResetSnap[selBox]) boxEdits[selBox] = {...boxResetSnap[selBox]};
+  else delete boxEdits[selBox];
+  syncBoxPanel(); render();
+  document.getElementById('bpMsg').textContent = boxResetSnap ? 'Ye box reset-point par wapas — Save dabao' : 'Ye box default par wapas — Save dabao'; };
+document.getElementById('bpResetAll').onclick = () => {
+  boxEdits = boxResetSnap ? JSON.parse(JSON.stringify(boxResetSnap)) : {};
+  syncBoxPanel(); render();
+  document.getElementById('bpMsg').textContent = boxResetSnap ? 'Saare boxes reset-point par wapas — Save dabao' : 'Saare boxes default par wapas — Save dabao'; };
 document.getElementById('bpSave').onclick = () => { saveBoxEdits(); selBox = null;
   document.getElementById('boxPanel').style.display = 'none'; render();
   if(admin) showAdminBar(); /* Save = save + panel khud band */ };
