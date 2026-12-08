@@ -452,7 +452,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:90;background:transparent;pad
     <p>This family tree was preserved from an old handwritten note and given a digital form, so it stays safe for the coming generations.</p>
     <p class="ur" style="margin:8px 0">یہ شجرہ ہمارے خاندان کا ہے۔ یہ ایک پرانے ہاتھ سے لکھے ہوئے نوٹ میں تھا — کاغذ وقت کے ساتھ خراب یا گم ہو سکتا تھا، اس لیے میں نے اسے ڈیجیٹل صورت دے دی، تاکہ یہ محفوظ رہے اور آنے والی نسلیں اپنے بڑوں کو جان سکیں۔</p>
     <p id="aboutStats"></p>
-    <p style="margin-top:10px">How to use: drag to move the tree, pinch or scroll to zoom, tap the small badge under a name to open or close the next generation, and tap any name to see its details.</p>
+    <p style="margin-top:10px">How to use: drag to move the tree, pinch or scroll to zoom, tap the small badge under a name to open or close the next generation.</p>
     <p style="margin-top:10px">Colours:
       <span class="lchip"><i style="width:9px;height:9px;border-radius:50%;background:#E9C349;display:inline-block"></i> Gold card = root of a branch</span>
       <span class="lchip">Naam ke neeche <b>مرحوم</b> likha ho = deceased</span>
@@ -478,7 +478,7 @@ function findByName(nm){ for(const n of byId.values()) if(n.n === nm) return n; 
 
 let expanded = new Set(), focusId = null, selId = null, admin = false;
 /* editMode: admin login ke baad bhi editing tabhi hogi jab header wala
-   "Edit Screen" button ON ho — OFF ho to tap par sirf details ayengi */
+   "Edit Screen" button ON ho — OFF ho to naam par tap karne se kuch nahi hoga */
 let editMode = false;
 /* per-line edits (admin): segId -> {w: thickness, dy: extra length}
    segId: 'p<parentId>' = parent ki seedhi line, 'b<parentId>' = horizontal line,
