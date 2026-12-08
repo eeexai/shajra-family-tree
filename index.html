@@ -748,7 +748,7 @@ document.getElementById('pinRoot').addEventListener('click', e => {
   if(e.target.closest('[data-pin-up]')){ goUpLevel(); return; }
   if(e.target.closest('[data-pin-badge]')){
     expanded.has(r.id) ? expanded.delete(r.id) : expanded.add(r.id); fitVisible(); return; }
-  if(admin && editMode){ openPersonMenu(r.id); } else showDetail(r.id);
+  if(admin && editMode){ openPersonMenu(r.id); } else hideDetail();
 });
 function maxDepthVis(){ let D = 0; const rid = viewRoots[0].id;
   for(const [id, p] of pos){ if(id === rid) continue;
@@ -907,7 +907,8 @@ view.addEventListener('pointerup', e => {
   if(el){ const id = +el.dataset.node;
     if(admin && editMode){ selSeg = null; document.getElementById('linePanel').style.display = 'none';
       document.getElementById('boxPanel').style.display = 'none'; openPersonMenu(id); }
-    else showDetail(id); }
+    else hideDetail(); /* user ki demand (2026-12-08): aam mode me naam par
+      tap karne se koi details NAHI ayengi — kuch bhi nahi khulega */ }
   else if(!admin) hideDetail();
 });
 function fatherName(id){ const p = parentOf.get(id); return p ? byId.get(p).n : null; }
@@ -1359,8 +1360,12 @@ document.getElementById('pvDec').onclick = () => { const n = byId.get(selId); if
 document.getElementById('pvApprove').onclick = () => { const n = byId.get(selId); if(!n) return;
   n.u = 0; save(); reindex(); render(); syncPersonPanel(); pvMsg('✓ Approve ho gaya — (?) hat gaya'); };
 /* ---------- person menu: naam tap -> sirf 3 button (har cheez alag section) ---------- */
+/* pmGuard: menu khulne wali tap ki trailing 'click' kabhi kabhi menu ke pehle
+   button (Edit Box) par par jati thi — is liye Edit Box khud-ba-khud khul jata
+   tha (user ki report 2026-12-08). Pehle 500ms ke clicks ignore honge. */
+let pmGuard = 0;
 function openPersonMenu(id){
-  selId = id; selSeg = null; hideDetail();
+  selId = id; selSeg = null; hideDetail(); pmGuard = Date.now();
   document.getElementById('linePanel').style.display = 'none';
   document.getElementById('boxPanel').style.display = 'none';
   document.getElementById('childPanel').style.display = 'none';
@@ -1371,10 +1376,10 @@ function openPersonMenu(id){
   render();
 }
 function closePersonMenu(){ document.getElementById('personMenu').style.display = 'none'; }
-document.getElementById('pmBox').onclick = () => { closePersonMenu(); openBoxPanel(selId); };
-document.getElementById('pmName').onclick = () => { closePersonMenu(); openPerson(selId); };
-document.getElementById('pmChild').onclick = () => { closePersonMenu(); openChildPanel(selId); };
-document.getElementById('pmClose').onclick = () => { closePersonMenu(); render();
+document.getElementById('pmBox').onclick = () => { if(Date.now() - pmGuard < 500) return; closePersonMenu(); openBoxPanel(selId); };
+document.getElementById('pmName').onclick = () => { if(Date.now() - pmGuard < 500) return; closePersonMenu(); openPerson(selId); };
+document.getElementById('pmChild').onclick = () => { if(Date.now() - pmGuard < 500) return; closePersonMenu(); openChildPanel(selId); };
+document.getElementById('pmClose').onclick = () => { if(Date.now() - pmGuard < 500) return; closePersonMenu(); render();
   if(admin) showAdminBar(); };
 
 /* ---------- add child section (alag) ---------- */
